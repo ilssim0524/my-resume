@@ -1111,6 +1111,7 @@ const EMBEDDED_SITES = {
 
       function openProjectFolder(idx) {
   const f = resumeData[currentLang].project.folders[idx];
+        document.querySelector("#project-modal-frame").dataset.link = f.link || "";
   if (!f) return;
   syncModalLang();
   setCustomCursor(false);
@@ -1149,8 +1150,11 @@ const EMBEDDED_SITES = {
   modal.classList.add('flex');
 }
 
-    function openSiteInNewTab() {
-  if (currentEmbedCode) {
+function openSiteInNewTab() {
+  const link = document.querySelector("#project-modal-frame")?.dataset.link;
+  if(link){
+    window.open(link,"_blank");
+  }else if (currentEmbedCode) {
     const blob = new Blob([currentEmbedCode], { type: 'text/html;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     window.open(url, '_blank');
