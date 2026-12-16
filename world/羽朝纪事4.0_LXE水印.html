@@ -1,0 +1,3955 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>记事 · 独立版 3.0</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    background:#fbf9f6;color:#241f1a;
+    font-family:"Songti SC","STZhongsong","华文中宋","STSong","华文宋体","SimSun","Microsoft YaHei",serif;
+    -webkit-font-smoothing:antialiased;
+    display:flex;min-height:100vh;
+  }
+
+  /* ============ 侧边栏 ============ */
+  aside{
+    width:196px;flex:0 0 196px;background:#f4ebdc;
+    border-right:1px solid #ddd0b8;height:100vh;position:sticky;top:0;
+    overflow:auto;padding:16px 0 30px;
+  }
+  aside .hd{
+    padding:0 16px 12px;font-size:11px;color:#7a7062;letter-spacing:2px;
+    border-bottom:1px solid #ddd0b8;margin-bottom:10px;
+    display:flex;align-items:center;justify-content:space-between;
+  }
+  aside .hd span{color:#3f372d}
+  .emp{
+    display:block;width:100%;text-align:left;
+    font-family:inherit;font-size:13.5px;letter-spacing:2px;
+    color:#3f372d;background:transparent;border:none;
+    padding:10px 16px;cursor:pointer;position:relative;
+    transition:background .18s,color .18s;
+  }
+  .emp:hover{background:#ece0cd}
+  .emp.on{background:#e6d8c2;color:#1a1512;font-weight:500}
+  .emp.on::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:#a8792a}
+  .emp .sub{display:block;font-size:10px;color:#7a7062;letter-spacing:1px;margin-top:3px;font-weight:400}
+  .emp.on .sub{color:#7a6a52}
+
+  main{flex:1;min-width:0;padding:0 24px 44px}
+  .wrap{max-width:1240px;margin:0 auto}
+
+  /* ============ 顶部纪年导航 ============ */
+  .topnav{
+    position:sticky;top:0;z-index:50;background:#fbf9f6;
+    border-bottom:1px solid #ded1ba;padding:10px 0 9px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .sideBtn{
+    font-family:inherit;font-size:12px;letter-spacing:1px;color:#5f5139;
+    background:#efe4d2;border:1px solid #d3c2a5;border-radius:15px;
+    padding:4px 13px;cursor:pointer;transition:.18s;
+  }
+  .sideBtn:hover{background:#e5d5ba}
+  .ni{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:#6f6558;letter-spacing:1px}
+  .ni input{
+    font-family:inherit;font-size:13px;color:#241f1a;background:transparent;
+    border:none;border-bottom:1px dashed #b3a693;padding:2px 3px;outline:none;letter-spacing:1px;
+  }
+  .ni input:focus{border-bottom-color:#96581f;background:#fbf0dc}
+  .ni input.w60{width:48px;text-align:center}
+  .ni input.w46{width:42px;text-align:center}
+  .ni input.w100{width:76px}
+  .go{
+    font-family:inherit;font-size:12px;letter-spacing:2px;color:#5f5139;
+    background:#efe4d2;border:1px solid #d3c2a5;border-radius:16px;
+    padding:4px 15px;cursor:pointer;transition:.18s;
+  }
+  .go:hover{background:#e5d5ba;color:#2f2822}
+  .cur{margin-left:auto;font-size:11.5px;color:#665c50;letter-spacing:1.5px}
+  .cur b{color:#2f2822;font-weight:400;font-size:13.5px;letter-spacing:2px}
+
+  h1{font-size:20px;font-weight:400;letter-spacing:4px;color:#2f2822;text-align:center;margin-top:20px}
+  .sub-t{text-align:center;font-size:11px;color:#6f6559;letter-spacing:1.5px;margin:6px 0 2px}
+
+  /* ============ 关系表 ============ */
+  .panel{background:#fffdfa;border:1px solid #ddd0ba;border-radius:10px;margin-top:14px;overflow-x:auto}
+  .panel-hd{
+    padding:11px 18px;border-bottom:1px solid #e5d9c3;
+    font-size:12px;color:#443a2d;letter-spacing:2px;
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  }
+  .panel-hd .r{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .mini-btn{
+    font-family:inherit;font-size:11px;letter-spacing:1px;color:#5f5139;
+    background:#f4ebdc;border:1px solid #d8c9b1;border-radius:12px;
+    padding:3px 11px;cursor:pointer;transition:.18s;
+  }
+  .mini-btn:hover{background:#e9dbbe;color:#2f2822}
+
+  .detail{
+    background:#fffdfa;border:1px solid #ddd0ba;border-radius:10px;
+    padding:12px 18px;margin-top:14px;min-height:66px;
+    display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  }
+  .detail .ph{font-size:12.5px;color:#857a6a;letter-spacing:1px}
+  .pair{font-size:14px;color:#2f2822;letter-spacing:1px;white-space:nowrap}
+  .pair .arrow{color:#9a8d78;margin:0 8px}
+  .rv{font-size:12px;color:#574d41;line-height:2;border-left:2px solid #dccdb6;padding-left:13px;flex:1;min-width:170px}
+  .rv b{color:#7d6b52;font-weight:400;letter-spacing:1px}
+  .shift{font-size:11.5px;color:#856241;background:#f7e5cd;border-radius:5px;padding:3px 9px;letter-spacing:1px}
+
+  .fchip{
+    display:inline-block;font-size:11px;letter-spacing:.5px;
+    padding:1px 7px;border-radius:9px;margin:1px 3px 1px 0;line-height:1.7;
+  }
+  .f-good{color:#17518a;background:#d5e4f6;border:1px solid #b8d0ec}
+  .f-bad{color:#8a1f1f;background:#f6d5d3;border:1px solid #e7bdb9}
+  .f-neu{color:#5b5245;background:#e7e1d4;border:1px solid #d6cdba}
+
+  table.mat{border-collapse:separate;border-spacing:0;width:100%}
+  .mat th,.mat td{border-right:1px solid #ddd0b8;border-bottom:1px solid #ddd0b8;text-align:center;vertical-align:middle}
+  .mat thead th{
+    background:#e9dfce;color:#1a1512;font-weight:400;padding:7px 4px;
+    font-size:12px;letter-spacing:1px;border-top:1px solid #ddd0b8;height:52px;
+  }
+  .mat thead th .t{display:block;font-size:9.5px;color:#766b5c;margin-top:2px;font-weight:400}
+  .mat thead th.hd{cursor:pointer;transition:background .18s}
+  .mat thead th.hd:hover{background:#e0d3bd}
+  .mat thead th:first-child{border-left:1px solid #ddd0b8;border-radius:8px 0 0 0;font-size:10.5px;color:#443a2d;letter-spacing:1px}
+  .mat thead th:last-child{border-radius:0 8px 0 0}
+
+  .mat tbody th{
+    background:#f6efe2;font-weight:400;font-size:12px;color:#1a1512;
+    letter-spacing:1px;padding:0 10px;text-align:left;white-space:nowrap;
+    border-left:1px solid #ddd0b8;
+  }
+  .mat tbody th .t{display:block;font-size:9.5px;color:#766b5c;margin-top:2px;font-weight:400}
+  .mat tbody th.hd{cursor:pointer;transition:background .18s}
+  .mat tbody th.hd:hover{background:#ece0cd}
+
+  td.cell{height:44px;cursor:pointer;transition:background .14s;position:relative;user-select:none}
+  td.cell:hover{background:#fbf3ee}
+  td.cell.sel{background:#f4ecf2;box-shadow:inset 0 0 0 2px #cba9bd}
+  td.cell.upd::after{content:"";position:absolute;inset:3px;border:1px dashed #c99f5c;border-radius:3px;pointer-events:none}
+  td.cell.pick{background:#efe2c6;box-shadow:inset 0 0 0 2px #a97c2c}
+  body.painting{touch-action:none}
+  body.painting td.cell{cursor:crosshair}
+  .selbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:7px 12px;margin-bottom:8px;
+          background:#f8f1e0;border:1px dashed #c3b18c;border-radius:6px;font-size:11px;color:#5b4f3d}
+  .selbar #selCount{font-weight:500;color:#7a3a1e}
+  td.self{color:#b3a48e;font-size:12px;cursor:default}
+
+  .lv{display:inline-block;font-size:12px;letter-spacing:2px;padding:2px 8px;border-radius:4px;line-height:1.6;white-space:nowrap}
+  .lv-亲近{color:#6f4a7e;background:#f0e7f3}
+  .lv-友好{color:#29663a;background:#d8ebda}
+  .lv-一般{color:#5b5245;background:#e6dfcf}
+  .lv-疏远{color:#8e5316;background:#f6e1c2}
+  .lv-厌恶{color:#8a2224;background:#f3d6d4}
+  .lv-none{color:#a2937e;background:#efe8da}
+  .lv-past{text-decoration:line-through;opacity:.5;font-size:11px;padding:1px 6px}
+  .ar{color:#9a8d78;font-size:10.5px;margin:0 3px}
+
+  .legend{margin-top:12px;display:flex;gap:14px;align-items:center;font-size:11px;color:#6f6559;flex-wrap:wrap;line-height:2}
+  .legend .lv{font-size:11px;padding:1px 7px}
+  .foot{margin-top:9px;font-size:10.5px;color:#7d7365;line-height:1.9}
+  .copyright{margin-top:10px;font-size:10.5px;color:#7d7365;text-align:center;letter-spacing:1px}
+
+  /* ============ 记事区 ============ */
+  .notes{max-height:260px;overflow:auto}
+  .note{
+    padding:9px 18px;border-bottom:1px solid #eee4d4;
+    font-size:12px;color:#3f372d;line-height:1.8;
+    display:flex;gap:10px;align-items:baseline;
+  }
+  .note:last-child{border-bottom:none}
+  .note .dt{font-size:10.5px;color:#856241;white-space:nowrap;letter-spacing:.5px;min-width:104px}
+  .note .tx{flex:1}
+  .note .tg{font-size:9.5px;color:#766b5c;border:1px solid #ddd0b8;border-radius:8px;padding:0 6px;white-space:nowrap}
+
+  /* ============ 底部纪年轴 ============ */
+  .timeline-bar{
+    position:sticky;bottom:0;z-index:40;
+    background:linear-gradient(to top,#fbf9f6 78%,rgba(251,249,246,0));
+    padding:8px 0 6px;margin-top:18px;
+  }
+  .tl-inner{display:flex;align-items:center;justify-content:center;gap:16px;border-top:1px solid #ded1ba;padding-top:7px}
+  .tl-cap{font-size:10px;color:#7a7062;letter-spacing:2px;white-space:nowrap}
+  .ticks{position:relative;display:flex;justify-content:center;align-items:center;height:30px;padding:0 6px;gap:22px;cursor:crosshair}
+  .tick{display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+  .tick .mark{width:3px;height:12px;border-radius:2px;background:#c7bfb1;transition:all .2s}
+  .tick:hover .mark{background:#ada294}
+  .tick .yr{font-size:9px;color:#827768;white-space:nowrap;transition:color .2s}
+  .tick.on .mark{width:5px;height:22px;background:#2e2822}
+  .tick.on .yr{color:#241f1a;font-weight:600}
+  .tick.has-evt .yr{color:#a0611f}
+
+  /* ============ 弹窗 ============ */
+  .mask{position:fixed;inset:0;background:rgba(45,38,30,.38);display:none;z-index:200;align-items:center;justify-content:center;padding:22px}
+  .mask.show{display:flex}
+  .card{
+    background:#fffdfa;border:1px solid #d4c4aa;border-radius:14px;
+    width:100%;max-width:900px;max-height:90vh;overflow:auto;
+    box-shadow:0 16px 50px rgba(70,55,40,.22);
+  }
+  .card.small{max-width:640px}
+  .card-hd{
+    padding:16px 22px 12px;border-bottom:1px solid #e0d2bb;
+    display:flex;align-items:flex-start;gap:12px;position:sticky;top:0;background:#fffdfa;z-index:5;
+  }
+  .card-hd .nm{font-size:18px;letter-spacing:3px;color:#141010}
+  .card-hd .ti{
+    font-size:11px;color:#645848;background:#efe4d2;border:1px solid #d2c0a4;
+    border-radius:20px;padding:3px 11px;letter-spacing:1px;margin-top:4px;display:inline-block;
+  }
+  .hd-right{margin-left:auto;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .ynav{
+    font-family:inherit;font-size:11px;letter-spacing:1px;color:#5f5139;
+    background:#f0e7d5;border:1px solid #d3c2a5;border-radius:14px;
+    padding:3px 10px;cursor:pointer;transition:.18s;white-space:nowrap;
+  }
+  .ynav:hover{background:#e5d5ba;color:#2f2822}
+  .close{font-size:19px;color:#857a6a;cursor:pointer;line-height:1;padding:2px 8px;border-radius:6px}
+  .close:hover{background:#e9ded0;color:#2f2822}
+
+  .info{padding:10px 22px 2px;display:flex;gap:18px;flex-wrap:wrap;font-size:11.5px;color:#665c50;line-height:1.9}
+  .info div{letter-spacing:.5px}
+  .info b{color:#2f2822;font-weight:400;margin-left:5px}
+  .kpost{font-weight:400;font-size:10px;color:#8a7a60;letter-spacing:0}
+
+  .sec-t{padding:13px 22px 6px;font-size:12px;color:#443a2d;letter-spacing:2px;border-top:1px solid #e5d9c3;margin-top:8px}
+  .sec-t:first-of-type{border-top:none}
+
+  .mini{border-collapse:separate;border-spacing:0;margin:0 22px 4px;width:calc(100% - 44px)}
+  .mini th,.mini td{border-bottom:1px solid #e3d8c4;text-align:left;padding:7px 9px;font-size:12px;color:#3f372d;vertical-align:top}
+  .mini thead th{background:#f0e6d5;color:#63584a;font-size:10.5px;letter-spacing:1.5px;border-bottom:1px solid #dccfb8}
+  .mini .who{width:120px;white-space:nowrap}
+  .mini .who .t{font-size:9.5px;color:#766b5c;margin-left:5px}
+  .mini .rel{width:158px;white-space:nowrap}
+  .mini .ops{width:54px;text-align:right}
+  .mini .rsn{line-height:2}
+  .exp{
+    font-family:inherit;font-size:10px;letter-spacing:1px;color:#6f6250;
+    background:#f0e6d5;border:1px solid #d2c4ab;border-radius:10px;
+    padding:2px 8px;cursor:pointer;
+  }
+  .exp:hover{background:#e5d5ba;color:#2f2822}
+  .card-ft{height:16px}
+
+  /* 1v1 */
+  .duelbar{display:flex;align-items:center;justify-content:center;gap:12px;border-top:1px solid #ded1ba;margin:10px 22px 0;padding:8px 0 2px}
+  .duel-tb{margin-top:4px}
+  .duel-tb .who{width:112px}
+  .duel-tb .rel{width:148px}
+  .duel-tb tr.cur td{background:#f9e8cd}
+  .duel-tb tr.cur td:first-child{box-shadow:inset 3px 0 0 #c19447}
+  .duel-tb tr.row{cursor:pointer}
+  .duel-tb tr.row:hover td{background:#fbf6ec}
+  .dnote{padding:8px 22px 0;font-size:11px;color:#7a7062;letter-spacing:1px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+  .dle {margin-top:6px}
+  .dlh{padding:10px 22px 2px;font-size:11.5px;color:#443a2d;letter-spacing:1.5px;display:flex;align-items:center;gap:10px}
+  .dlh:after{content:"";flex:1;height:1px;background:#e5d9c3}
+
+  /* 编辑器 */
+  .form{padding:14px 22px 18px}
+  .frow{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+  .frow label{font-size:11.5px;color:#665c50;letter-spacing:1px;min-width:64px}
+  select,input[type=number],input[type=text]{
+    font-family:inherit;font-size:12.5px;color:#2f2822;background:#fffdfa;
+    border:1px solid #d8c9b1;border-radius:6px;padding:5px 8px;outline:none;
+  }
+  select:focus,input:focus{border-color:#a8792a}
+  .lvpick{display:flex;gap:8px;flex-wrap:wrap}
+  .lvpick button{
+    font-family:inherit;font-size:12px;letter-spacing:2px;padding:5px 12px;border-radius:6px;
+    cursor:pointer;border:1px solid transparent;transition:.15s;
+  }
+  .wsel{box-shadow:0 0 0 2px #a8792a inset}
+  .fgroup{margin-bottom:10px}
+  .fgroup .gtitle{font-size:10.5px;color:#7a7062;letter-spacing:2px;margin-bottom:5px}
+  .flist{display:flex;flex-wrap:wrap;gap:6px}
+  .fitem{
+    font-size:11.5px;padding:3px 10px;border-radius:11px;cursor:pointer;
+    border:1px solid #d6cdba;background:#fffdfa;color:#5b5245;letter-spacing:.5px;
+    user-select:none;
+  }
+  .fitem.good{color:#17518a;border-color:#b8d0ec;background:#eef4fc}
+  .fitem.bad{color:#8a1f1f;border-color:#e7bdb9;background:#fbf0ef}
+  .fitem.neu{color:#5b5245;border-color:#d6cdba;background:#f4f1e9}
+  .fitem.picked{box-shadow:0 0 0 2px #a8792a inset;font-weight:600}
+  .newf{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}
+  .newf select{padding:4px 6px}
+  .savebar{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}
+  .primary{
+    font-family:inherit;font-size:12.5px;letter-spacing:2px;color:#fffdfa;
+    background:#8a6f43;border:1px solid #7a6039;border-radius:16px;
+    padding:6px 20px;cursor:pointer;
+  }
+  .primary:hover{background:#73592f}
+
+  .toast{
+    position:fixed;left:50%;bottom:70px;transform:translateX(-50%);
+    background:#3f372d;color:#fffdfa;font-size:12px;letter-spacing:1px;
+    padding:8px 18px;border-radius:16px;opacity:0;transition:.25s;pointer-events:none;z-index:300;
+  }
+  .toast.show{opacity:1}
+
+  @media (max-width:900px){
+    body{display:block}
+    aside{width:100%;height:auto;position:relative;flex:none;padding:10px 0}
+    main{padding:0 12px 36px}
+    .mat thead th{font-size:10.5px}
+    .mat tbody th{font-size:10.5px;padding:0 6px}
+    .pgrid{grid-template-columns:1fr 1fr}
+  }
+
+  /* ============ 清晰度修正：整体字号上调，字距收紧 ============ */
+  .mat thead th{font-size:13px;letter-spacing:1px}
+  .mat thead th .t{font-size:11px;color:#5f5445}
+  .mat tbody th{font-size:13px;letter-spacing:1px}
+  .mat tbody th .t{font-size:11px;color:#5f5445}
+  .mat thead th:first-child{font-size:11.5px;color:#2f2822}
+  td.cell{height:48px}
+  .lv{font-size:12.5px;letter-spacing:1.5px}
+  .lv-past{font-size:11.5px}
+  .panel-hd{font-size:12.5px}
+  .note{font-size:12.5px}
+  .note .dt{font-size:11px;color:#7b5522}
+  .note .tg{font-size:10.5px;color:#5f5445}
+  .mini th,.mini td{font-size:12.5px}
+  .mini thead th{font-size:11px;color:#4a4034}
+  .mini .who .t,.mini .who .t{font-size:10.5px;color:#5f5445}
+  .info{font-size:12.5px;color:#4a4034}
+  .rv{font-size:12.5px;color:#3f372d}
+  .fchip{font-size:11.5px}
+  .emp{font-size:14px}
+  .emp .sub{font-size:10.5px}
+  .cur{font-size:12px}
+  .cur b{font-size:14px}
+  .ni{font-size:12px}
+  .ni input{font-size:13.5px}
+  .tick .yr{font-size:10px;color:#5f5445;letter-spacing:0}
+  .tick.on .yr{color:#141010}
+  .tl-cap{font-size:10.5px}
+  .ph{font-size:13px}
+  .pair{font-size:14.5px}
+  .detail .rv{font-size:12.5px}
+  .legend{font-size:11.5px}
+  .foot{font-size:11px;color:#5f5445}
+  .card-hd .nm{font-size:19px}
+  .card-hd .ti{font-size:11.5px}
+  .sec-t{font-size:12.5px}
+  .dnote{font-size:11.5px;color:#5f5445}
+  .dlh{font-size:12px}
+  .form label,.frow label{font-size:12px}
+  select,input[type=number],input[type=text]{font-size:13px}
+  .fitem{font-size:12px}
+  .fgroup .gtitle{font-size:11px}
+  .exp{font-size:10.5px}
+  .mini .rsn{line-height:2.1}
+
+  /* ============ 字重与对比（温和版） ============ */
+  body{color:#241f1a;font-weight:400}
+  .mat thead th{font-weight:500;color:#1a1512}
+  .mat thead th .t{font-weight:400;color:#5f5445}
+  .mat tbody th{font-weight:500;color:#1a1512}
+  .mat tbody th .t{font-weight:400;color:#5f5445}
+  .mat thead th:first-child{font-weight:500;color:#2f2822}
+  td.cell .lv{font-weight:500}
+  .lv-past{font-weight:400}
+  .panel-hd{font-weight:500;color:#3f372d}
+  .note{font-weight:400;color:#332b25}
+  .note .dt{font-weight:500;color:#7b5522}
+  .mini th,.mini td{font-weight:400;color:#332b25}
+  .mini thead th{font-weight:600;color:#4a4034}
+  .info{font-weight:400;color:#4a4034}
+  .info b{font-weight:600;color:#241f1a}
+  .rv{font-weight:400;color:#332b25}
+  .rv b{font-weight:600;color:#6a5840}
+  .fchip{font-weight:500}
+  .pair,.detail .pair{font-weight:500}
+  .emp{font-weight:400}
+  .emp.on{font-weight:500}
+  .cur b{font-weight:500}
+  .tick .yr{font-weight:500;color:#5f5445}
+  .tick.on .yr{font-weight:600;color:#241f1a}
+  .card-hd .ti{font-weight:400}
+  .sec-t{font-weight:600;color:#3f372d}
+  .dlh{font-weight:500}
+  .legend,.foot{font-weight:400;color:#5f5445}
+  .form label,.frow label{font-weight:500;color:#4a4034}
+  .fitem{font-weight:400}
+  .fitem.picked{font-weight:600}
+  select,input[type=number],input[type=text]{font-weight:400;color:#241f1a}
+  h1{font-weight:600}
+  .card-hd .nm{font-weight:500}
+  .sub-t{font-weight:400;color:#5f5445}
+
+  /* 详情栏操作按钮 */
+  .dops{margin-left:auto;display:flex;gap:8px;align-items:center}
+  .mini-btn.danger{color:#8a1f1f;background:#f9e5e3;border-color:#e6c5c0}
+  .mini-btn.danger:hover{background:#f3d3cf;color:#6f1515}
+
+  /* ============ 2.0 独立版：本地档案 / 记事编辑 ============ */
+  .ver{
+    display:inline-block;font-size:10px;letter-spacing:1px;color:#8a6f43;
+    border:1px solid #d8c9b1;border-radius:10px;padding:1px 7px;
+    margin-left:8px;vertical-align:middle;font-weight:400;
+  }
+  textarea{
+    font-family:inherit;font-size:12.5px;color:#2f2822;background:#fffdfa;
+    border:1px solid #d8c9b1;border-radius:6px;padding:6px 8px;outline:none;
+    width:100%;resize:vertical;line-height:1.85;letter-spacing:.5px;
+  }
+  textarea:focus{border-color:#a8792a}
+  .pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px 14px;margin-bottom:12px}
+  .pgrid label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:#665c50;letter-spacing:1px}
+  .pgrid input{width:100%}
+  .pgrid.one{grid-template-columns:1fr}
+  .empAdd{
+    display:block;margin:10px 16px 0;width:calc(100% - 32px);
+    font-family:inherit;font-size:11.5px;letter-spacing:1px;color:#5f5139;
+    background:#efe4d2;border:1px dashed #cbb894;border-radius:8px;
+    padding:6px;cursor:pointer;transition:.18s;
+  }
+  .empAdd:hover{background:#e5d5ba;color:#2f2822}
+
+  .note.live{cursor:pointer;transition:background .15s}
+  .note.live:hover{background:#fbf4e7}
+  .note .np{color:#7a7062;font-size:10.5px;white-space:nowrap}
+  .note .pname{
+    font-family:inherit;font-size:10.5px;color:#7a5522;background:none;border:none;
+    padding:0;margin:0;cursor:pointer;letter-spacing:inherit;white-space:nowrap;
+    text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;
+  }
+  .note .pname:hover{color:#a0611f;text-decoration-style:solid}
+  .note .ne{
+    font-size:10px;color:#8a6f43;border:1px dashed #d3c2a5;border-radius:8px;
+    padding:0 6px;white-space:nowrap;opacity:0;transition:.15s;
+  }
+  .note.live:hover .ne{opacity:1}
+  .note-edit-tip{padding:6px 18px 10px;font-size:10.5px;color:#8a7a60;letter-spacing:.5px}
+
+  .nsel{display:flex;flex-wrap:wrap;gap:6px}
+  .nsel .fitem{font-size:11.5px;padding:3px 10px}
+  .nsel .fitem.picked{box-shadow:0 0 0 2px #a8792a inset;font-weight:600}
+
+  .empty{
+    padding:26px 18px;text-align:center;font-size:12.5px;color:#857a6a;letter-spacing:1px;line-height:2;
+  }
+  .empty b{display:block;color:#6a5840;font-weight:400;font-size:13px;margin-bottom:4px}
+
+  /* ============ 侧边栏子条目 / 视图切换 ============ */
+  .main-grid{display:block}
+  .emp-col{display:none}
+  .emp-col .panel{margin-top:14px}
+  .emp-col .notes{max-height:calc(100vh - 250px)}
+  .emp-col .note{display:block;padding:10px 14px}
+  .emp-col .note .dt{display:inline-block;min-width:0;margin-right:8px}
+  .emp-col .note .tx{display:inline}
+  .emp-col .note .tg{display:inline-block;margin-top:5px}
+  .emp-col .note .ne{display:none}
+  .page-col{min-width:0}
+
+  .empSub{display:block}
+  .emp.subitem{padding-left:34px;font-size:12.5px;letter-spacing:1px}
+
+  .empRow{display:flex;align-items:stretch;width:100%}
+  .empRowBtn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%}
+  .empRowBtn .empMain{flex:1;min-width:0;text-align:left}
+  .empRowBtn .empArrow{flex:0 0 auto;color:#7a6a52;font-family:inherit;font-size:12px}
+
+  .scopeBtn{
+    font-family:inherit;font-size:11px;letter-spacing:1px;color:#5f5139;
+    background:#fffdfa;border:1px solid #d8c9b1;border-radius:12px;
+    padding:2px 10px;cursor:pointer;transition:.15s;
+  }
+  .scopeBtn:hover{background:#f4ebdc}
+  .scopeBtn.on{background:#8a6f43;border-color:#7a6039;color:#fffdfa}
+  .sortBtn{
+    font-family:inherit;font-size:11px;letter-spacing:1px;color:#5f5139;
+    background:#f4ebdc;border:1px solid #d8c9b1;border-radius:12px;
+    padding:2px 10px;cursor:pointer;white-space:nowrap;
+  }
+  .sortBtn:hover{background:#e9dbbe;color:#2f2822}
+
+  .note .tg2{font-size:9.5px;color:#7a5522;border:1px dashed #d8c9b1;border-radius:8px;padding:0 6px;white-space:nowrap}
+
+  .empCardGrid{padding:14px 22px;display:grid;grid-template-columns:110px 1fr;gap:8px 14px;font-size:12.5px;color:#3f372d}
+  .empCardGrid label{color:#665c50;letter-spacing:1px}
+  .empCardGrid input{width:100%}
+  .empCardFoot{padding:0 22px 18px;font-size:11px;color:#7a7062;line-height:1.9}
+</style>
+<script id="seedArchive">
+/* 由 notion_pull.py 自动生成，不要手改 */
+window.ARCHIVE = {
+  "generated": "2026-12-02 11:16（Notion API）",
+  "emperors": [
+    {
+      "name": "正熙帝",
+      "order": 1,
+      "temple": "",
+      "personal": "",
+      "consorts": [
+        "东方墨柔",
+        "沈惠娉",
+        "曹云媛",
+        "朱荣蓉",
+        "乔容珞",
+        "白洛笙",
+        "叶皓笙",
+        "林梦宜"
+      ],
+      "fallback": [
+        "曹云媛",
+        "朱荣蓉",
+        "乔容珞",
+        "白洛笙",
+        "叶皓笙",
+        "林梦宜"
+      ],
+      "consortList": [
+        "东方墨柔",
+        "沈惠娉",
+        "曹云媛",
+        "朱荣蓉",
+        "乔容珞",
+        "白洛笙",
+        "叶皓笙",
+        "林梦宜"
+      ],
+      "notes": [
+        "正熙1年1月 穆凝睿定年号为正熙，一个新时代开启了"
+      ]
+    }
+  ],
+  "consorts": [
+    {
+      "name": "东方墨柔",
+      "title": "皇后",
+      "honor": "",
+      "family": "东方家族",
+      "kin": "东方彦辰",
+      "kinList": [
+        {
+          "name": "东方彦辰",
+          "post": "正五品·中央·文官"
+        }
+      ],
+      "children": "皇子穆靖端",
+      "spouse": "正熙帝",
+      "traits": {
+        "性情": "活泼",
+        "容貌": "倾国倾城",
+        "健康": "身强体壮",
+        "才智": "略明事理",
+        "道德": "心地善良",
+        "意志": "百折不挠",
+        "野心": "平平安安",
+        "交际": "八面玲珑"
+      }
+    },
+    {
+      "name": "沈惠娉",
+      "title": "皇贵妃",
+      "honor": "",
+      "family": "",
+      "kin": "",
+      "kinList": [],
+      "children": "",
+      "spouse": "正熙帝",
+      "traits": {
+        "性情": "",
+        "容貌": "",
+        "健康": "",
+        "才智": "",
+        "道德": "",
+        "意志": "",
+        "野心": "",
+        "交际": ""
+      }
+    },
+    {
+      "name": "曹云媛",
+      "title": "贵妃",
+      "honor": "",
+      "family": "",
+      "kin": "",
+      "kinList": [],
+      "children": "",
+      "spouse": "",
+      "traits": {
+        "性情": "",
+        "容貌": "",
+        "健康": "",
+        "才智": "",
+        "道德": "",
+        "意志": "",
+        "野心": "",
+        "交际": ""
+      }
+    },
+    {
+      "name": "朱荣蓉",
+      "title": "",
+      "honor": "",
+      "family": "",
+      "kin": "",
+      "kinList": [],
+      "children": "",
+      "spouse": "",
+      "traits": {
+        "性情": "",
+        "容貌": "",
+        "健康": "",
+        "才智": "",
+        "道德": "",
+        "意志": "",
+        "野心": "",
+        "交际": ""
+      }
+    },
+    {
+      "name": "乔容珞",
+      "title": "妃",
+      "honor": "婉",
+      "family": "",
+      "kin": "",
+      "kinList": [],
+      "children": "",
+      "spouse": "",
+      "traits": {
+        "性情": "",
+        "容貌": "",
+        "健康": "",
+        "才智": "",
+        "道德": "",
+        "意志": "",
+        "野心": "",
+        "交际": ""
+      }
+    },
+    {
+      "name": "白洛笙",
+      "title": "嫔",
+      "honor": "",
+      "family": "",
+      "kin": "",
+      "kinList": [],
+      "children": "",
+      "spouse": "",
+      "traits": {
+        "性情": "",
+        "容貌": "",
+        "健康": "",
+        "才智": "",
+        "道德": "",
+        "意志": "",
+        "野心": "",
+        "交际": ""
+      }
+    },
+    {
+      "name": "叶皓笙",
+      "title": "",
+      "honor": "",
+      "family": "",
+      "kin": "",
+      "kinList": [],
+      "children": "",
+      "spouse": "",
+      "traits": {
+        "性情": "",
+        "容貌": "",
+        "健康": "",
+        "才智": "",
+        "道德": "",
+        "意志": "",
+        "野心": "",
+        "交际": ""
+      }
+    },
+    {
+      "name": "林梦宜",
+      "title": "常在",
+      "honor": "",
+      "family": "",
+      "kin": "",
+      "kinList": [],
+      "children": "",
+      "spouse": "",
+      "traits": {
+        "性情": "",
+        "容貌": "",
+        "健康": "",
+        "才智": "",
+        "道德": "",
+        "意志": "",
+        "野心": "",
+        "交际": ""
+      }
+    }
+  ],
+  "events": [
+    {
+      "id": "42580a6c-d047-808f-967d-d9ff2da93083",
+      "text": "正熙1年1月 穆凝睿定年号为正熙，一个新时代开启了",
+      "sort": "101000000",
+      "year": 1,
+      "month": 0,
+      "daySeq": 0,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [
+        "皇帝记事"
+      ],
+      "kind": "皇权",
+      "type": "登基"
+    },
+    {
+      "id": "42680a6c-d047-807c-8cfc-f8ca6d827f66",
+      "text": "正熙1年1月1日 封东方墨柔为皇后 沈惠娉为皇贵妃 曹云媛为贵妃",
+      "sort": "101010001",
+      "year": 1,
+      "month": 1,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "沈惠娉",
+        "东方墨柔",
+        "曹云媛"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "东方家族",
+        "沈氏家族",
+        "曹氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "妃嫔记事",
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "晋封"
+    },
+    {
+      "id": "42a80a6c-d047-803d-9259-c9a37fe69fbd",
+      "text": "正熙1年1月1日 东方墨柔入主椒房殿。见宫人初见自己时颇为拘谨，便笑着让众人不必过分拘礼，随后亲自整理带入宫中的文史书册，殿中气氛很快轻松下来。",
+      "sort": "101010001",
+      "year": 1,
+      "month": 1,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "",
+      "type": ""
+    },
+    {
+      "id": "42a80a6c-d047-8050-a123-d490fa483634",
+      "text": "正熙1年1月1日 东方墨柔入主椒房殿。见宫人初见自己时颇为拘谨，便笑着让众人不必过分拘礼，随后亲自整理带入宫中的文史书册，殿中气氛很快轻松下来。",
+      "sort": "101010001",
+      "year": 1,
+      "month": 1,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "东方墨柔"
+      ],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "日常"
+    },
+    {
+      "id": "42a80a6c-d047-80aa-962e-feba2de8859a",
+      "text": "正熙1年1月1日 曹云媛入主鸳鸾殿。见宫人将殿内陈设安排妥当，颇为满意。她自幼熟悉名门礼数，虽为庶女，却也不愿处处落于人后，入宫后更盼着凭自身得到皇上看重",
+      "sort": "101010001",
+      "year": 1,
+      "month": 1,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "曹云媛"
+      ],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "日常"
+    },
+    {
+      "id": "42a80a6c-d047-8003-96d2-c10d7942093d",
+      "text": "正熙1年1月1日 沈惠娉入主披香殿。安置妥当后，她便屏退大半宫人，独自在窗边铺纸作画。宫女几次上前询问是否需要添置物件，都被她淡淡回绝，只吩咐无事不必入内打扰。",
+      "sort": "101010001",
+      "year": 1,
+      "month": 1,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "沈惠娉"
+      ],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "日常"
+    },
+    {
+      "id": "42580a6c-d047-80a9-a1d3-c4d75fec4a4f",
+      "text": "正熙2年4月2日 朱荣蓉入宫初封为答应",
+      "sort": "102040002",
+      "year": 2,
+      "month": 4,
+      "daySeq": 2,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "朱荣蓉"
+      ],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "晋封"
+    },
+    {
+      "id": "42680a6c-d047-80ac-9d3e-f20c367a0f2d",
+      "text": "正熙2年5月2日 东方墨柔诞下皇子穆朗端",
+      "sort": "102050002",
+      "year": 2,
+      "month": 5,
+      "daySeq": 2,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "东方墨柔"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "东方家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-804f-b51d-c3b366e9c6f8",
+      "text": "正熙2年11月12日 沈惠娉诞下皇子穆靖肥",
+      "sort": "102110012",
+      "year": 2,
+      "month": 11,
+      "daySeq": 12,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "沈惠娉"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "沈氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-80ab-a5ed-d3e6b8d3849c",
+      "text": "正熙2年11月16日 朱荣蓉因怀孕有功晋封为常在",
+      "sort": "102110016",
+      "year": 2,
+      "month": 11,
+      "daySeq": 16,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "朱荣蓉"
+      ],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "晋封"
+    },
+    {
+      "id": "42680a6c-d047-8064-bc4f-df5d55d54aa3",
+      "text": "正熙2年12月 选秀",
+      "sort": "102120000",
+      "year": 2,
+      "month": 12,
+      "daySeq": 0,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "选秀"
+    },
+    {
+      "id": "42680a6c-d047-80c4-867a-f956bea4cd99",
+      "text": "正熙2年12月1日 乔容珞入宫初封为答应 白洛笙入宫初封为常在",
+      "sort": "102120001",
+      "year": 2,
+      "month": 12,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "乔容珞",
+        "白洛笙"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "乔氏家族",
+        "白氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "选秀"
+    },
+    {
+      "id": "42680a6c-d047-80e7-9ab5-fe0fe44ccf27",
+      "text": "正熙3年5月11日 乔容珞因怀孕有功晋封为常在",
+      "sort": "103050011",
+      "year": 3,
+      "month": 5,
+      "daySeq": 11,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "乔容珞"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "乔氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "晋封"
+    },
+    {
+      "id": "42680a6c-d047-80ed-8233-f5362ecdbbcf",
+      "text": "正熙3年7月9日 朱荣蓉诞下公主穆毓颖，因生育有功晋封为贵人",
+      "sort": "103070009",
+      "year": 3,
+      "month": 7,
+      "daySeq": 9,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "朱荣蓉"
+      ],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-8056-9566-d1f76047243d",
+      "text": "正熙3年10月7日 乔容珞归家省亲",
+      "sort": "103100007",
+      "year": 3,
+      "month": 10,
+      "daySeq": 7,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "乔容珞"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "乔氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "赏罚",
+      "type": "省亲"
+    },
+    {
+      "id": "42680a6c-d047-80e9-afae-c7aed54635c6",
+      "text": "正熙3年11月1日 乔容珞赐号婉",
+      "sort": "103110001",
+      "year": 3,
+      "month": 11,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "乔容珞"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "乔氏家族"
+      ],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "赐号"
+    },
+    {
+      "id": "42680a6c-d047-8091-9ce7-fdfac2a617e9",
+      "text": "正熙4年2月2日 白洛笙诞下公主穆毓姣、穆毓娴，因生育有功晋封为贵人",
+      "sort": "104020002",
+      "year": 4,
+      "month": 2,
+      "daySeq": 2,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "白洛笙"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "白氏家族"
+      ],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-8059-b6c5-d2045e63540b",
+      "text": "正熙4年2月3日 乔容珞因侍奉有功晋封为贵人",
+      "sort": "104020003",
+      "year": 4,
+      "month": 2,
+      "daySeq": 3,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "乔容珞"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "乔氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "晋封"
+    },
+    {
+      "id": "42680a6c-d047-8073-aa45-f83017ad4a5d",
+      "text": "正熙4年2月4日 乔容珞诞下皇子穆靖澄，因生育有功晋封为嫔",
+      "sort": "104020004",
+      "year": 4,
+      "month": 2,
+      "daySeq": 4,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "乔容珞"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "乔氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-805e-a9fd-f928b02a1e7e",
+      "text": "正熙4年3月4日 沈惠娉诞下公主穆毓璇",
+      "sort": "104030004",
+      "year": 4,
+      "month": 3,
+      "daySeq": 4,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "沈惠娉"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "沈氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-806b-8894-e15728a57bb0",
+      "text": "正熙4年8月1日 东方墨柔诞下皇子穆靖本",
+      "sort": "104080001",
+      "year": 4,
+      "month": 8,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "东方墨柔"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "东方家族"
+      ],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-80b4-adca-db68435099ba",
+      "text": "正熙5年8月3日 白洛笙因侍奉有功晋封为嫔",
+      "sort": "105080003",
+      "year": 5,
+      "month": 8,
+      "daySeq": 3,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "白洛笙"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "白氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "晋封"
+    },
+    {
+      "id": "42680a6c-d047-8028-b143-ea6e6e24764e",
+      "text": "正熙5年8月14日 沈惠娉归家省亲",
+      "sort": "105080014",
+      "year": 5,
+      "month": 8,
+      "daySeq": 14,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "沈惠娉"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "沈氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "省亲"
+    },
+    {
+      "id": "42680a6c-d047-80b1-b09c-cd497abcdc9a",
+      "text": "正熙5年11月2日 沈惠娉诞下公主穆毓珑",
+      "sort": "105110002",
+      "year": 5,
+      "month": 11,
+      "daySeq": 2,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "沈惠娉"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "沈氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-801a-88bc-fb7c0d337ada",
+      "text": "正熙5年12月14日 乔容珞诞下皇子穆靖达，因生育有功晋封为妃",
+      "sort": "105120014",
+      "year": 5,
+      "month": 12,
+      "daySeq": 14,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "乔容珞"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "乔氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-8038-9dd8-eb3be75fd964",
+      "text": "正熙6年4月 选秀",
+      "sort": "106040000",
+      "year": 6,
+      "month": 4,
+      "daySeq": 0,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "选秀"
+    },
+    {
+      "id": "42680a6c-d047-807c-9718-f305637b802e",
+      "text": "正熙6年4月1日 叶皓笙入宫初封为常在 林梦宜入宫初封为常在",
+      "sort": "106040001",
+      "year": 6,
+      "month": 4,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "叶皓笙",
+        "林梦宜"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "叶氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "选秀"
+    },
+    {
+      "id": "42680a6c-d047-805d-9bf4-c214ae71b4d3",
+      "text": "正熙6年8月3日 曹云媛诞下公主穆毓金",
+      "sort": "106080003",
+      "year": 6,
+      "month": 8,
+      "daySeq": 3,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "曹云媛"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "曹氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-80a7-ba0f-cc0767bc83b4",
+      "text": "正熙6年10月1日 白洛笙诞下公主穆毓英",
+      "sort": "106100001",
+      "year": 6,
+      "month": 10,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "白洛笙"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "白氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-80cf-80eb-d15d925e1076",
+      "text": "正熙7年3月1日 朱荣蓉诞下公主穆毓翊，因生育有功晋封为嫔",
+      "sort": "107030001",
+      "year": 7,
+      "month": 3,
+      "daySeq": 1,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "朱荣蓉"
+      ],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-80bb-a112-dc1e44495530",
+      "text": "正熙7年4月5日 叶皓笙诞下公主穆毓贤，因生育有功晋封为贵人",
+      "sort": "107040005",
+      "year": 7,
+      "month": 4,
+      "daySeq": 5,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "叶皓笙"
+      ],
+      "emperor": "正熙帝",
+      "houses": [
+        "叶氏家族"
+      ],
+      "heirs": [],
+      "categories": [
+        "家族记事"
+      ],
+      "kind": "宫闱",
+      "type": "诞育"
+    },
+    {
+      "id": "42680a6c-d047-8065-a4eb-da61b6b0629b",
+      "text": "正熙7年6月5日 叶皓笙赐号姝",
+      "sort": "107060005",
+      "year": 7,
+      "month": 6,
+      "daySeq": 5,
+      "eraOrder": 1,
+      "era": "正熙帝",
+      "consorts": [
+        "叶皓笙"
+      ],
+      "emperor": "正熙帝",
+      "houses": [],
+      "heirs": [],
+      "categories": [],
+      "kind": "宫闱",
+      "type": "赐号"
+    }
+  ],
+  "latest": {
+    "year": 7,
+    "month": 6,
+    "sort": "107060005"
+  },
+  "source": "notion_api"
+};
+
+</script>
+</head>
+<body>
+
+<!-- 侧边栏 -->
+<aside id="side">
+  <div class="hd"><span>王朝</span></div>
+  <div id="empList"></div>
+  <button class="empAdd" id="addEmperor">＋ 新增帝王</button>
+</aside>
+
+<main>
+<div class="wrap">
+
+  <div class="topnav">
+    <button class="sideBtn" id="sideBtn">‹ 收起</button>
+    <div class="ni"><span>朝代</span><input id="dynIn" class="w100" placeholder="朝代"></div>
+    <div class="ni"><span>年号</span><input id="eraIn" class="w60" value="正熙"></div>
+    <div class="ni"><span>年份</span><input id="yrIn" class="w46" type="number" min="1" value="7"></div>
+    <div class="ni"><span>月份</span><input id="monIn" class="w46" type="number" min="1" max="12" value="6"></div>
+    <button class="go" id="goBtn">定 位</button>
+    <button class="go" id="relBtn">记关系</button>
+    <button class="go" id="addPersonTop">＋ 人物</button>
+    <button class="go" id="expBtn">备份 JSON</button>
+    <button class="go" id="impBtn">导入 JSON</button>
+    <button class="go" id="expHtml">导出 HTML</button>
+    <input type="file" id="impFile" accept=".json,application/json" style="display:none">
+    <div class="cur" id="curLabel"></div>
+  </div>
+
+  <h1 id="pageTitle">王朝·世界记事<span class="ver">独立版 3.0</span></h1>
+  <div class="sub-t" id="pageSub">全部档案与记事都存在本机浏览器　|　可随时增删人物、关系与记事</div>
+
+  <div class="main-grid" id="mainGrid">
+
+    <!-- 皇帝记事 -->
+    <section class="emp-col" id="empCol">
+      <div class="panel">
+        <div class="panel-hd">
+          <span id="empNoteTitle">记事</span>
+          <span class="r">
+            <button class="sortBtn" data-sort="1">时间倒序 ↓</button>
+            <button class="mini-btn" id="empAddNote">＋ 记事</button>
+          </span>
+        </div>
+        <div class="notes" id="empNoteList"></div>
+      </div>
+    </section>
+
+    <div class="page-col" id="pageCol">
+
+      <!-- 世界记事（侧边栏独立视图） -->
+      <div class="panel" id="worldPanel" style="margin-top:14px">
+        <div class="panel-hd">
+          <span>世界记事</span>
+          <span class="r" id="worldFilters">
+            <button class="scopeBtn on" data-scope="全部">全部</button>
+            <button class="scopeBtn" data-scope="皇帝记事">皇帝</button>
+            <button class="scopeBtn" data-scope="妃嫔记事">妃嫔</button>
+            <button class="scopeBtn" data-scope="家族记事">家族</button>
+            <span id="worldCount" style="font-size:10.5px;color:#7a7062"></span>
+            <button class="sortBtn" data-sort="1">时间倒序 ↓</button>
+            <button class="mini-btn" id="addWorldNote">＋ 记事</button>
+          </span>
+        </div>
+        <div class="notes" id="worldList"></div>
+      </div>
+
+      <!-- 家族记事（侧边栏独立视图） -->
+      <div class="panel" id="familyPanel" style="margin-top:14px">
+        <div class="panel-hd">
+          <span>家族记事</span>
+          <span class="r">
+            <span id="familyCount" style="font-size:10.5px;color:#7a7062"></span>
+            <button class="sortBtn" data-sort="1">时间倒序 ↓</button>
+            <button class="mini-btn" id="addFamilyNote">＋ 记事</button>
+          </span>
+        </div>
+        <div class="notes" id="familyList"></div>
+      </div>
+
+      <div class="detail" id="detail">
+        <span class="ph">点击表格中的关系格子，这里会显示原因</span>
+      </div>
+
+      <div class="panel" id="matPanel">
+        <div class="panel-hd">
+          <span id="matTitle">关系表</span>
+          <span class="r">
+            <span id="matLv" style="font-size:10.5px;color:#7a7062">点击人名可打开信息卡</span>
+            <button class="mini-btn" id="matToggle">收起表格</button>
+            <button class="mini-btn" id="addConsort">＋ 人物</button>
+          </span>
+        </div>
+        <div id="matBox">
+          <div id="selBar" class="selbar" style="display:none">
+            <span id="selCount">已选 0 个</span>
+            <button class="mini-btn" id="selDel">批量删除</button>
+            <button class="mini-btn" id="selClear">取消选择</button>
+            <span style="color:#8a7a60;font-size:10px">按住鼠标在格子上拖动可连选，Ctrl+点击可单个加/减</span>
+          </div>
+          <table class="mat">
+            <thead><tr id="head"></tr></thead>
+            <tbody id="body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="legend" id="legendBar">
+        <span>关系梯度（好→坏）：</span>
+        <span class="lv lv-亲近">亲近</span>
+        <span class="lv lv-友好">友好</span>
+        <span class="lv lv-一般">一般</span>
+        <span class="lv lv-疏远">疏远</span>
+        <span class="lv lv-厌恶">厌恶</span>
+        <span style="color:#9a8d78">｜虚线框 = 该格在本年发生变动</span>
+        <span>因素：<span class="fchip f-good">有利</span><span class="fchip f-bad">不利</span><span class="fchip f-neu">客观</span></span>
+      </div>
+
+      <div class="panel" id="notePanel" style="margin-top:14px">
+        <div class="panel-hd">
+          <span id="noteTitle">妃嫔记事</span>
+          <span class="r"><span id="noteCount" style="font-size:10.5px;color:#7a7062"></span>
+            <button class="sortBtn" data-sort="1">时间倒序 ↓</button>
+            <button class="mini-btn" id="addNote">＋ 记事</button>
+          </span>
+        </div>
+        <div class="notes" id="noteList"></div>
+      </div>
+
+      <div class="foot" id="foot"></div>
+      <div class="copyright">© LXE</div>
+    </div>
+  </div>
+
+  <div class="timeline-bar">
+    <div class="tl-inner">
+      <span class="tl-cap">纪年轴</span>
+      <div class="ticks" id="ticks"></div>
+    </div>
+  </div>
+</div>
+</main>
+
+<!-- 人物卡 -->
+<div class="mask" id="mask">
+  <div class="card">
+    <div id="cardView">
+      <div class="card-hd">
+        <div>
+          <div class="nm" id="mName"></div>
+          <div class="ti" id="mTitle"></div>
+        </div>
+        <div class="hd-right">
+          <button class="ynav" id="mNotes">全部记事</button>
+          <button class="ynav" id="mAddNote">＋ 记事</button>
+          <button class="ynav" id="prevYr">‹ 上一年</button>
+          <button class="ynav" id="nextYr">下一年 ›</button>
+          <button class="ynav" id="mEdit" title="编辑这位人物的档案">编辑</button>
+          <button class="ynav" id="mDel" style="color:#8a1f1f;border-color:#e0bcb6;background:#f9e5e3" title="删除这位人物">删除</button>
+          <div class="close" id="mClose">×</div>
+        </div>
+      </div>
+      <div class="info" id="mInfo"></div>
+      <div class="sec-t" id="mSecA"></div>
+      <table class="mini">
+        <thead><tr><th class="who">对象</th><th class="rel">关系</th><th>影响因素</th><th class="ops"></th></tr></thead>
+        <tbody id="mOut"></tbody>
+      </table>
+      <div class="sec-t" id="mSecB"></div>
+      <table class="mini">
+        <thead><tr><th class="who">对象</th><th class="rel">关系</th><th>影响因素</th><th class="ops"></th></tr></thead>
+        <tbody id="mIn"></tbody>
+      </table>
+      <div class="card-ft"></div>
+    </div>
+
+    <div id="duelView" style="display:none">
+      <div class="card-hd">
+        <div>
+          <div class="nm" id="dTitle"></div>
+          <div class="ti" id="dSub"></div>
+        </div>
+        <div class="hd-right">
+          <button class="ynav" id="dEdit">改这段关系</button>
+          <button class="ynav" id="dDel" style="color:#8a1f1f;border-color:#e0bcb6;background:#f9e5e3">删除这段关系</button>
+          <button class="ynav" id="dSwap">切换视角</button>
+          <button class="ynav" id="dAll">全部记事</button>
+          <button class="ynav" id="dBack">‹ 返回</button>
+          <div class="close" id="dClose">×</div>
+        </div>
+      </div>
+      <div class="dnote" id="dNote"></div>
+      <table class="mini duel-tb">
+        <thead><tr><th class="who">纪年</th><th class="rel">关系</th><th>影响因素</th><th class="ops"></th></tr></thead>
+        <tbody id="dBody"></tbody>
+      </table>
+      <div class="duelbar">
+        <span class="tl-cap">纪年</span>
+        <div class="ticks" id="dTicks"></div>
+      </div>
+      <div class="card-ft"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 关系编辑 -->
+<div class="mask" id="relMask">
+  <div class="card small">
+    <div class="card-hd">
+      <div class="nm" style="font-size:16px">记录一次关系变化</div>
+      <div class="hd-right"><div class="close" id="relClose">×</div></div>
+    </div>
+    <div class="form">
+      <div class="frow">
+        <label>主要人物</label><select id="edFrom"></select>
+        <label style="min-width:auto">→</label><select id="edTo"></select>
+      </div>
+      <div class="frow">
+        <label>作用范围</label>
+        <div class="lvpick" id="edScopes"></div>
+      </div>
+      <div class="frow" id="edYearRow">
+        <label>起始纪年</label><input id="edYear" type="number" min="1" value="7" style="width:70px">
+        <span id="edYearHint" style="font-size:11px;color:#7a7062"></span>
+      </div>
+      <div class="frow" id="edEndRow" style="display:none">
+        <label>结束纪年</label><input id="edEnd" type="number" min="1" value="7" style="width:70px">
+        <span style="font-size:11px;color:#7a7062">这一年之后，恢复原来的关系</span>
+      </div>
+      <div class="frow">
+        <label>关系等级</label>
+        <div class="lvpick" id="edLevels"></div>
+      </div>
+      <div class="frow" style="display:block">
+        <label style="display:block;margin-bottom:7px">影响因素（可多选）</label>
+        <div id="edFactors"></div>
+        <div class="newf">
+          <input id="newFactor" type="text" placeholder="新增一条因素" style="width:150px">
+          <select id="newType">
+            <option value="good">有利</option>
+            <option value="bad">不利</option>
+            <option value="neu">客观</option>
+          </select>
+          <button class="mini-btn" id="addFactor">+ 加入因素库</button>
+        </div>
+        <div style="margin-top:14px;border-top:1px dashed #ddd0b8;padding-top:10px">
+          <button class="mini-btn" id="toggleLib">因素库管理（增删 / 改归类）</button>
+          <div id="libBox" style="display:none;margin-top:8px;max-height:170px;overflow:auto;border:1px solid #e5d9c3;border-radius:6px;padding:6px 2px"></div>
+        </div>
+      </div>
+      <div class="savebar">
+        <button class="mini-btn" id="relCancel">取消</button>
+        <button class="primary" id="relSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 1v1 单行操作 -->
+<div class="mask" id="rowMask" style="z-index:265">
+  <div class="card small" style="max-width:540px">
+    <div class="card-hd">
+      <div>
+        <div class="nm" id="rowTitle" style="font-size:16px"></div>
+        <div class="ti" id="rowSub" style="font-size:10.5px"></div>
+      </div>
+      <div class="hd-right"><div class="close" id="rowClose">×</div></div>
+    </div>
+    <div class="form">
+      <div id="rowInfo" style="font-size:12.5px;color:#3f372d;line-height:2;margin-bottom:14px"></div>
+      <div class="savebar" style="justify-content:flex-start;flex-wrap:wrap;gap:9px">
+        <button class="mini-btn" id="rowEdit">添加 / 修改这一年的关系</button>
+        <button class="mini-btn danger" id="rowDel">只删除这一年的记录</button>
+        <button class="mini-btn" id="rowNotes">查看这一年记事</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 保存关系前确认 -->
+<div class="mask" id="confirmMask" style="z-index:280">
+  <div class="card small" style="max-width:560px">
+    <div class="card-hd">
+      <div>
+        <div class="nm" id="cfTitle" style="font-size:16px">确认这次修改？</div>
+        <div class="ti" id="cfSub" style="font-size:10.5px"></div>
+      </div>
+      <div class="hd-right"><div class="close" id="cfClose">×</div></div>
+    </div>
+    <div class="form">
+      <div id="cfBody" style="font-size:12.5px;color:#3f372d;margin-bottom:16px"></div>
+      <div class="savebar" style="justify-content:flex-end;gap:10px">
+        <button class="mini-btn" id="cfCancel">再想想</button>
+        <button class="primary" id="cfOk">确认保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 批量删除关系 -->
+<div class="mask" id="batchMask" style="z-index:272">
+  <div class="card small" style="max-width:620px">
+    <div class="card-hd">
+      <div>
+        <div class="nm" style="font-size:16px">批量删除关系</div>
+        <div class="ti" id="btSub" style="font-size:10.5px"></div>
+      </div>
+      <div class="hd-right"><div class="close" id="btClose">×</div></div>
+    </div>
+    <div class="form">
+      <div id="btInfo" style="font-size:12px;color:#3f372d;line-height:1.95;margin-bottom:14px;max-height:200px;overflow:auto"></div>
+      <div class="savebar" style="justify-content:flex-start;flex-wrap:wrap;gap:9px">
+        <button class="mini-btn" id="btYear">只删这些格子里的这一年</button>
+        <button class="mini-btn danger" id="btAll">删这些格子的所有年代</button>
+        <button class="mini-btn" id="btCancel">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 删除关系 -->
+<div class="mask" id="delMask" style="z-index:270">
+  <div class="card small" style="max-width:560px">
+    <div class="card-hd">
+      <div>
+        <div class="nm" style="font-size:16px">删除关系</div>
+        <div class="ti" id="delSub" style="font-size:10.5px"></div>
+      </div>
+      <div class="hd-right"><div class="close" id="delClose">×</div></div>
+    </div>
+    <div class="form">
+      <div id="delInfo" style="font-size:12.5px;color:#3f372d;line-height:2;margin-bottom:14px"></div>
+      <div class="savebar" style="justify-content:flex-start;flex-wrap:wrap;gap:10px">
+        <button class="mini-btn" id="delYearBtn">只删除这一年的记录</button>
+        <button class="mini-btn danger" id="delAllBtn">删除所有年代的关系</button>
+        <button class="mini-btn" id="delCancel">取消</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 记事弹窗 -->
+<div class="mask" id="noteMask" style="z-index:260">
+  <div class="card small" style="max-width:760px">
+    <div class="card-hd">
+      <div>
+        <div class="nm" id="nTitle" style="font-size:17px"></div>
+        <div class="ti" id="nSub" style="font-size:10.5px">按时间倒序，最新在上</div>
+      </div>
+      <div class="hd-right"><button class="sortBtn" id="nSort" data-sort="1">时间倒序 ↓</button><div class="close" id="nClose">×</div></div>
+    </div>
+    <div class="notes" id="nList" style="max-height:62vh"></div>
+    <div class="card-ft"></div>
+  </div>
+</div>
+
+<!-- 人物档案：新增 / 编辑 -->
+<div class="mask" id="personMask">
+  <div class="card" style="max-width:820px">
+    <div class="card-hd">
+      <div>
+        <div class="nm" id="pTitle" style="font-size:16px">新增人物</div>
+        <div class="ti" id="pSub" style="font-size:10px">姓名必填，其余留空也行，随时回来补</div>
+      </div>
+      <div class="hd-right"><div class="close" id="pClose">×</div></div>
+    </div>
+    <div class="form">
+      <div class="pgrid">
+        <label>姓名<input id="pName" type="text" placeholder="必填"></label>
+        <label>位分<input id="pRank" type="text" placeholder="如 皇后 / 贵妃"></label>
+        <label>封号<input id="pHonor" type="text" placeholder="可留空"></label>
+        <label>所属家族<input id="pFamily" type="text" placeholder="如 东方家族"></label>
+        <label>配偶<input id="pSpouse" type="text" placeholder="可留空"></label>
+        <label>皇嗣<input id="pChildren" type="text" placeholder="如 皇子穆靖端"></label>
+      </div>
+      <div class="frow" style="display:block">
+        <label style="display:block;margin-bottom:6px">族亲（每行一位，写成「名字（官职）」）</label>
+        <textarea id="pKin" rows="2" placeholder="东方彦辰（正五品·中央·文官）"></textarea>
+      </div>
+      <div class="frow" style="display:block">
+        <label style="display:block;margin-bottom:6px">性情 · 容貌 · 健康 · 才智 · 道德 · 意志 · 野心 · 交际</label>
+        <div class="pgrid" id="pTraitGrid"></div>
+      </div>
+      <div class="frow" style="display:block">
+        <label style="display:block;margin-bottom:6px">备注</label>
+        <textarea id="pNote" rows="3" placeholder="任何想记在这位人物身上的内容"></textarea>
+      </div>
+      <div class="savebar">
+        <button class="mini-btn danger" id="pDel" style="display:none;margin-right:auto">删除人物</button>
+        <button class="mini-btn" id="pCancel">取消</button>
+        <button class="primary" id="pSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 记事编辑 -->
+<div class="mask" id="noteEditMask" style="z-index:262">
+  <div class="card small" style="max-width:760px">
+    <div class="card-hd">
+      <div>
+        <div class="nm" id="neTitle" style="font-size:16px">新增记事</div>
+        <div class="ti" id="neSub" style="font-size:10.5px">按纪年归档，可关联多位人物</div>
+      </div>
+      <div class="hd-right"><div class="close" id="neClose">×</div></div>
+    </div>
+    <div class="form">
+      <div class="frow">
+        <label>记事归属</label>
+        <select id="neScope" style="width:110px">
+          <option value="皇帝记事">皇帝记事</option>
+          <option value="妃嫔记事">妃嫔记事</option>
+          <option value="家族记事">家族记事</option>
+        </select>
+        <label style="min-width:auto">事件类别</label>
+        <select id="neKind" style="width:96px"></select>
+        <label style="min-width:auto">事件类型</label>
+        <select id="neType" style="width:110px"></select>
+      </div>
+      <div class="frow" style="display:block">
+        <label style="display:block;margin-bottom:7px">涉及人物（可多选；一个都不选，就记在当朝帝王名下）</label>
+        <div class="nsel" id="nePeople"></div>
+      </div>
+      <div class="frow" style="display:block">
+        <label style="display:block;margin-bottom:7px">正文（日期写在最前面，例：正熙7年6月5日巳时 ……）</label>
+        <textarea id="neText" rows="5" placeholder="正熙7年6月5日巳时 ……"></textarea>
+        <div style="font-size:10.5px;color:#8a7a60;margin-top:5px;line-height:1.8">
+          年月日可省略，只写「正熙7年」也行；写了时辰（子丑寅卯…亥）就按十二时辰排。
+        </div>
+      </div>
+      <div class="savebar">
+        <button class="mini-btn danger" id="neDel" style="display:none;margin-right:auto">删除这条记事</button>
+        <button class="mini-btn" id="neCancel">取消</button>
+        <button class="primary" id="neSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 新增帝王 -->
+<div class="mask" id="empMask" style="z-index:262">
+  <div class="card small" style="max-width:460px">
+    <div class="card-hd">
+      <div>
+        <div class="nm" style="font-size:16px">新增帝王</div>
+        <div class="ti" style="font-size:10px">建好后可单独为他在侧边栏建档人物</div>
+      </div>
+      <div class="hd-right"><div class="close" id="eClose">×</div></div>
+    </div>
+    <div class="form">
+      <div class="frow"><label>帝号</label><input id="eName" type="text" placeholder="如 正熙帝" style="width:200px"></div>
+      <div class="frow"><label>庙号</label><input id="eTemple" type="text" placeholder="可留空" style="width:200px"></div>
+      <div class="frow"><label>本名</label><input id="ePersonal" type="text" placeholder="可留空" style="width:200px"></div>
+      <div class="savebar">
+        <button class="mini-btn" id="eCancel">取消</button>
+        <button class="primary" id="eSave">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 帝王信息卡 -->
+<div class="mask" id="empCardMask" style="z-index:262">
+  <div class="card small" style="max-width:560px">
+    <div class="card-hd">
+      <div>
+        <div class="nm" id="ecName" style="font-size:18px"></div>
+        <div class="ti" id="ecSub" style="font-size:10.5px">本名关联皇帝记事</div>
+      </div>
+      <div class="hd-right">
+        <button class="ynav" id="ecOpen">展开皇帝记事</button>
+        <div class="close" id="ecClose">×</div>
+      </div>
+    </div>
+    <div class="empCardGrid">
+      <label>帝号</label><div id="ecName2"></div>
+      <label>庙号</label><input id="ecTemple" type="text" placeholder="可留空">
+      <label>本名</label><input id="ecPersonal" type="text" placeholder="如 穆凝睿">
+      <label>皇帝记事</label><div id="ecCount" style="color:#7a5522"></div>
+    </div>
+    <div class="empCardFoot">记事里关联「本名」的条目，会出现在展开后的皇帝记事里；点侧边栏的帝号默认展开。</div>
+    <div class="savebar" style="padding:0 22px 18px">
+      <button class="mini-btn" id="ecCancel">关闭</button>
+      <button class="primary" id="ecSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================================================================
+   0. 基础常量
+   ================================================================ */
+const LEVELS = ["亲近","友好","一般","疏远","厌恶"];
+const LEVEL_RANK = { "亲近":0, "友好":1, "一般":2, "疏远":3, "厌恶":4 };
+
+/* 记事归属 / 事件类别 / 事件类型 */
+const SCOPES = ["皇帝记事","妃嫔记事","家族记事"];
+const SCOPE_ALIAS = { "王朝记事": "皇帝记事", "宫廷记事": "妃嫔记事" };
+const EVENT_KINDS = {
+  "生卒": ["出生","亡故"],
+  "皇权": ["登基","退位","驾崩","立储","废储","立后","废后"],
+  "宫闱": ["选秀","诞育","晋封","降位","赏赐","惩罚","日常","赐号","稚录"],
+  "仕途": ["任职","罢黜"],
+  "赏罚": ["加封","封爵","袭爵","废爵","查抄"],
+  "姻亲": ["婚嫁","联姻","和离","续弦"]
+};
+const SHICHEN = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+
+const DEFAULT_FACTORS = [
+  ["血脉相连","good","血缘亲属"],["骨肉至亲","good","血缘亲属"],["姻亲家族","good","血缘亲属"],
+  ["互助之谊","good","情谊交往"],["同乡之情","good","情谊交往"],
+  ["意气相投","good","性情相合"],["爱好相投","good","性情相合"],["欣赏为人","good","性情相合"],
+  ["话不投机","bad","相处关系"],["不喜为人","bad","相处关系"],
+  ["相处和谐","good","相处关系"],["相处融洽","good","相处关系"],["相处困难","bad","相处关系"],
+  ["出身相仿","neu","身份背景"],["地位相仿","neu","身份背景"],["同宫居住","neu","身份背景"],
+  ["派系相同","good","派系关系"],["派系不同","bad","派系关系"],
+  ["嫉妒荣宠","bad","地位与荣宠"],["嫉妒家世","bad","地位与荣宠"],
+  ["嫉妒地位","bad","地位与荣宠"],["嫉妒得宠","bad","地位与荣宠"],["服从地位","neu","地位与荣宠"],
+  ["蔑视家世","bad","轻视与偏见"],["蔑视出身","bad","轻视与偏见"],["鄙夷出身","bad","轻视与偏见"],
+  ["嫌隙","bad","恩怨嫌隙"],["旧仇","bad","恩怨嫌隙"],["旧怨","bad","恩怨嫌隙"],
+  ["同情境遇","good","自定义"]
+].map(f => ({ name: f[0], type: f[1], group: f[2] }));
+
+const GOOD_EXTRA = ["相处融洽和谐","派系相同"];
+
+/* ================================================================
+   1. 数据源
+   ================================================================ */
+const ARCHIVE = window.ARCHIVE || null;   // 旧 Notion 导出留下的种子，只用来建初始档案
+
+let EMPERORS = [];     // [{name, temple, personal}]，指向 STORE.emperors
+let EVENTS = [];       // 指向 STORE.events
+
+const TRAIT_KEYS = ["性情","容貌","健康","才智","道德","意志","野心","交际"];
+
+function archivePeople(){
+  const empName = (ARCHIVE && ARCHIVE.emperors && ARCHIVE.emperors[0]) ? ARCHIVE.emperors[0].name : "正熙帝";
+  return ((ARCHIVE && ARCHIVE.consorts) || []).map(c => ({
+    name: c.name,
+    title: c.title || "",
+    honor: c.honor || "",
+    family: c.family || "",
+    kin: c.kin || "",
+    kinList: (c.kinList || []).map(k => ({ name: k.name, post: k.post || "" })),
+    children: c.children || "",
+    spouse: c.spouse || "",
+    traits: Object.assign({}, c.traits || {}),
+    note: "",
+    emperor: empName
+  }));
+}
+
+function scopeFromEvent(e){
+  const s = (e.categories || []).find(c => SCOPES.includes(c));
+  if(s) return SCOPE_ALIAS[s] || s;
+  const k = e.kind || "";
+  if(["皇权","仕途","赏罚","朝堂","生卒"].includes(k)) return "皇帝记事";
+  if(k === "家族") return "家族记事";
+  return "妃嫔记事";
+}
+
+function archiveEvents(){
+  return ((ARCHIVE && ARCHIVE.events) || []).map((e, i) => ({
+    id: e.id || ("seed" + i),
+    year: e.year || 1,
+    month: e.month || 0,
+    day: e.daySeq || 0,
+    scope: scopeFromEvent(e),
+    kind: e.kind || "",
+    type: e.type || "",
+    people: (e.consorts || []).slice(),
+    emperor: e.emperor || "",
+    text: (e.text || "").replace(/^[^ ]+ ?/, ""),
+    raw: e.text || "",
+    dateText: (e.text || "").match(/^[^ ]+/)?.[0] || ""
+  }));
+}
+
+/* ================================================================
+   2. 关系存储（默认值 + 本地修改）
+   ================================================================ */
+const DEFAULT_BASE = {
+  "东方墨柔": { "沈惠娉":["一般",["派系不同"]], "白洛笙":["一般",["派系相同","嫉妒得宠"]],
+                "曹云媛":["一般",["派系不同"]], "朱荣蓉":["一般",["派系不同","相处和谐"]],
+                "乔容珞":["疏远",["派系不同","嫉妒得宠"]], "叶皓笙":["一般",["派系不同"]] },
+  "沈惠娉": { "东方墨柔":["一般",["派系相同","嫉妒地位","相处和谐"]],
+              "白洛笙":["一般",["派系相同","出身相仿","嫉妒得宠","嫉妒家世","相处和谐"]],
+              "曹云媛":["一般",["派系不同","地位相仿"]],
+              "朱荣蓉":["一般",["派系不同","嫉妒荣宠","相处和谐"]],
+              "乔容珞":["一般",["派系不同","地位相仿","嫉妒得宠"]],
+              "叶皓笙":["一般",["派系不同","出身相仿","相处和谐"]] },
+  "白洛笙": { "东方墨柔":["一般",["派系相同","相处和谐"]], "沈惠娉":["友好",["派系相同","出身相仿"]],
+              "曹云媛":["厌恶",["派系不同","嫌隙"]],
+              "朱荣蓉":["厌恶",["派系不同","地位相仿","嫉妒荣宠","嫌隙","同宫居住"]],
+              "乔容珞":["厌恶",["派系不同","爱好相投","嫉妒得宠","嫌隙"]],
+              "叶皓笙":["一般",["派系不同","出身相仿","嫉妒得宠","同宫居住","相处融洽和谐"]] },
+  "曹云媛": { "东方墨柔":["疏远",["派系不同","嫉妒地位","蔑视家世","相处和谐"]],
+              "沈惠娉":["疏远",["派系不同","地位相仿","嫉妒荣宠","蔑视出身"]],
+              "白洛笙":["厌恶",["派系不同","嫉妒得宠","蔑视出身","旧仇"]],
+              "朱荣蓉":["一般",["派系相同","嫉妒荣宠","蔑视出身","相处和谐"]],
+              "乔容珞":["疏远",["派系不同","地位相仿","嫉妒得宠","蔑视家世"]],
+              "叶皓笙":["疏远",["派系不同","蔑视出身"]] },
+  "朱荣蓉": { "东方墨柔":["疏远",["派系不同","嫉妒荣宠","嫉妒得宠","相处和谐"]],
+              "沈惠娉":["疏远",["派系不同","性格不合"]],
+              "白洛笙":["厌恶",["派系不同","地位相仿","嫉妒得宠","旧仇","同宫居住"]],
+              "曹云媛":["一般",["派系相同"]],
+              "乔容珞":["疏远",["派系不同","嫉妒得宠"]],
+              "叶皓笙":["一般",["派系不同","同宫居住","相处和谐"]] },
+  "乔容珞": { "东方墨柔":["一般",["派系不同","相处和谐"]], "沈惠娉":["一般",["派系不同","地位相仿"]],
+              "白洛笙":["厌恶",["派系不同","爱好相投","旧仇旧怨"]],
+              "曹云媛":["一般",["派系不同","地位相仿"]],
+              "朱荣蓉":["一般",["派系不同","相处和谐"]],
+              "叶皓笙":["疏远",["派系不同","嫉妒得宠"]] },
+  "叶皓笙": { "东方墨柔":["一般",["派系不同","相处和谐"]],
+              "沈惠娉":["一般",["派系不同","出身相仿","嫉妒荣宠"]],
+              "白洛笙":["一般",["派系不同","出身相仿","嫉妒荣宠","嫉妒家世","同宫居住","相处融洽和谐"]],
+              "曹云媛":["疏远",["派系不同","嫉妒荣宠"]],
+              "朱荣蓉":["一般",["派系不同","同宫居住","相处和谐"]],
+              "乔容珞":["一般",["派系不同"]] }
+};
+
+const DEFAULT_CHANGES = [
+  { from:"东方墨柔", to:"沈惠娉", since:2, level:"疏远", factors:["嫉妒得宠"] },
+  { from:"东方墨柔", to:"沈惠娉", since:4, level:"一般", factors:["相处和谐"] }
+];
+
+const STORE_KEY = "yuchao_indep_v2";     // 2.0 独立版存档
+const OLD_STORE_KEY = "yuchao_rel_v2";   // 旧版（Notion 时代）存档，首次打开时迁移进来
+
+let STORE = null;
+
+function blankPerson(name, emperor){
+  return { name: name, title: "", honor: "", family: "", kin: "", kinList: [],
+           children: "", spouse: "", traits: {}, note: "", emperor: emperor || "" };
+}
+
+function blankStore(){
+  return {
+    version: 2,
+    meta: { dynasty: "", era: "正熙", year: 7, month: 6 },
+    emperors: [{ name: "正熙帝", temple: "", personal: "" }],
+    people: [],
+    base: {},
+    changes: [],
+    factors: JSON.parse(JSON.stringify(DEFAULT_FACTORS)),
+    events: []
+  };
+}
+
+/* 初始档案：把 Notion 导出的那一份抄成本地档案，之后完全独立 */
+function seedStore(){
+  const s = blankStore();
+  if(ARCHIVE){
+    s.people = archivePeople();
+    s.events = archiveEvents();
+    if(ARCHIVE.emperors && ARCHIVE.emperors.length){
+      s.emperors = ARCHIVE.emperors.map(e => ({
+        name: e.name, temple: e.temple || "", personal: e.personal || ""
+      }));
+    }
+    if(ARCHIVE.latest && ARCHIVE.latest.year){
+      s.meta.year = ARCHIVE.latest.year;
+      s.meta.month = ARCHIVE.latest.month || 0;
+    }
+  }else{
+    ["东方墨柔","沈惠娉","白洛笙","曹云媛","朱荣蓉","乔容珞","叶皓笙"].forEach(n => {
+      s.people.push(blankPerson(n, "正熙帝"));
+    });
+  }
+  s.base = JSON.parse(JSON.stringify(DEFAULT_BASE));
+  s.changes = JSON.parse(JSON.stringify(DEFAULT_CHANGES));
+  return s;
+}
+
+/* base 里出现过、档案里却没有的人，补一条空档案，保证表格不缺口 */
+function ensurePeople(s){
+  const emp = (s.emperors[0] || {}).name || "正熙帝";
+  const add = n => {
+    if(!n) return;
+    if(s.people.some(p => p.name === n)) return;
+    s.people.push(blankPerson(n, emp));
+  };
+  Object.keys(s.base || {}).forEach(a => {
+    add(a);
+    Object.keys(s.base[a] || {}).forEach(add);
+  });
+  (s.events || []).forEach(e => (e.people || []).forEach(add));
+}
+
+function loadStore(){
+  let saved = null, old = null;
+  try { saved = JSON.parse(localStorage.getItem(STORE_KEY) || "null"); } catch(e){}
+  try { old = JSON.parse(localStorage.getItem(OLD_STORE_KEY) || "null"); } catch(e){}
+
+  if(saved && Array.isArray(saved.people)){
+    STORE = saved;
+  }else if(window.__SEED_STORE__ && Array.isArray(window.__SEED_STORE__.people)){
+    /* 导出的「带数据 HTML」：本机没有存档时，用它自带的快照 */
+    STORE = JSON.parse(JSON.stringify(window.__SEED_STORE__));
+  }else{
+    STORE = seedStore();
+    /* 把旧版存档里的关系与本地新增人物接过来，不用重新录一遍 */
+    if(old && old.base && old.changes){
+      STORE.base = JSON.parse(JSON.stringify(old.base));
+      STORE.changes = JSON.parse(JSON.stringify(old.changes));
+      if(old.factors) STORE.factors = JSON.parse(JSON.stringify(old.factors));
+      (old.localConsorts || []).forEach(c => {
+        if(!STORE.people.some(p => p.name === c.name)){
+          const p = blankPerson(c.name, c.emperor || (STORE.emperors[0] || {}).name);
+          p.title = c.title || ""; p.honor = c.honor || ""; p.family = c.family || "";
+          STORE.people.push(p);
+        }
+      });
+    }
+  }
+
+  if(!STORE.meta) STORE.meta = { dynasty:"", era:"正熙", year:7, month:6 };
+  if(!Array.isArray(STORE.emperors) || !STORE.emperors.length)
+    STORE.emperors = [{ name:"正熙帝", temple:"", personal:"" }];
+  if(!Array.isArray(STORE.people)) STORE.people = [];
+  if(!STORE.base) STORE.base = {};
+  if(!Array.isArray(STORE.changes)) STORE.changes = [];
+  if(!Array.isArray(STORE.events)) STORE.events = [];
+  if(!Array.isArray(STORE.factors) || !STORE.factors.length)
+    STORE.factors = JSON.parse(JSON.stringify(DEFAULT_FACTORS));
+
+  /* 老存档补回记事原本的日期写法 */
+  STORE.events.forEach(e => {
+    if(e.dateText === undefined && e.raw){
+      e.dateText = (e.raw.match(/^[^ ]+/) || [""])[0];
+    }
+    if(SCOPE_ALIAS[e.scope]) e.scope = SCOPE_ALIAS[e.scope];
+    if(!e.scope) e.scope = scopeFromEvent(e);
+  });
+
+  ensurePeople(STORE);
+  migrateStore();
+  EMPERORS = STORE.emperors;
+  EVENTS = STORE.events;
+}
+
+/* 旧存档里的人名归一（如误写的「乔荣珞」统一为「乔容珞」） */
+const NAME_FIX = { "乔荣珞": "乔容珞" };
+function fixName(n){ return NAME_FIX[n] || n; }
+function migrateStore(){
+  if(!STORE.base) return;
+  const base = {};
+  Object.keys(STORE.base).forEach(a => {
+    const na = fixName(a);
+    base[na] = base[na] || {};
+    Object.keys(STORE.base[a]).forEach(b => {
+      base[na][fixName(b)] = STORE.base[a][b];
+    });
+  });
+  STORE.base = base;
+  (STORE.changes || []).forEach(c => { c.from = fixName(c.from); c.to = fixName(c.to); });
+  (STORE.people || []).forEach(p => { p.name = fixName(p.name); });
+  (STORE.events || []).forEach(e => { e.people = (e.people || []).map(fixName); });
+}
+function saveStore(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(STORE)); }catch(e){}
+}
+
+/* ================================================================
+   3. 状态
+   ================================================================ */
+const state = {
+  dynasty: "", emperor: "", empIdx: 0,
+  era: "正熙", year: 7, month: 6,
+  minY: 1, maxY: 7,
+  people: [],
+  cardId: null, view: "card", duelA: null, duelB: null,
+  selYear: null,          // 1v1 中选中的纪年
+  sideView: "consort",    // world | family | emperor | consort（默认进入妃嫔记事）
+  empSubOpen: true,       // 帝王子条目展开
+  noteAsc: false,         // 记事排序：false 倒序 / true 正序
+  worldFilter: "全部",    // 世界记事筛选
+  matOpen: true           // 关系表展开
+};
+
+function cn(n){
+  const d=["零","一","二","三","四","五","六","七","八","九"];
+  if(n<=0) return "零";
+  if(n<10) return d[n];
+  if(n<20) return "十"+(n%10?d[n%10]:"");
+  return d[Math.floor(n/10)]+"十"+(n%10?d[n%10]:"");
+}
+function yearLabel(y){ return state.era + (y===1?"元":cn(y)) + "年"; }
+function shortLabel(y){ return (y===1?"元年":cn(y)+"年"); }
+function monthLabel(m){ return m ? " · " + cn(m) + "月" : ""; }
+
+/* ================================================================
+   4. 关系计算
+   ================================================================ */
+function relAt(year, from, to){
+  let cur = null;
+  const base = (STORE.base[from] || {})[to];
+  if(base) cur = { level: base[0], factors: base[1] || [], since: 1, until: null };
+  STORE.changes
+    .filter(c => c.from === from && c.to === to && c.since <= year)
+    .sort((a,b) => a.since - b.since)
+    .forEach(c => {
+      if(c.until && year > c.until) return;   // 区间已过，不覆盖
+      cur = { level: c.level, factors: c.factors || [], since: c.since, until: c.until || null };
+    });
+  return cur;
+}
+function changedThisYear(year, from, to){
+  return STORE.changes.some(c => c.from === from && c.to === to && c.since === year);
+}
+function hasChangeThisYear(year){ return STORE.changes.some(c => c.since === year); }
+
+/* 因素渲染 */
+function factorType(name){
+  const f = STORE.factors.find(x => x.name === name);
+  if(f) return f.type;
+  if(GOOD_EXTRA.includes(name)) return "good";
+  return "neu";
+}
+function factorsHTML(arr){
+  if(!arr || !arr.length) return `<span class="fchip f-neu">未记录</span>`;
+  return arr.map(n => `<span class="fchip f-${factorType(n)}">${n}</span>`).join("");
+}
+
+function relHTML(cur, prev, changed){
+  if(!cur) return `<span class="lv lv-none">待录</span>`;
+  if(changed && prev && prev.level !== cur.level){
+    return `<span class="lv lv-${prev.level} lv-past">${prev.level}</span><span class="ar">→</span><span class="lv lv-${cur.level}">${cur.level}</span>`;
+  }
+  return `<span class="lv lv-${cur.level}">${cur.level}</span>`;
+}
+
+/* ================================================================
+   5. 当前帝王 / 人物列表
+   ================================================================ */
+function currentEmperor(){ return EMPERORS[state.empIdx] || EMPERORS[0] || { name:"", temple:"", personal:"" }; }
+
+const PERSONAL_FALLBACK = { "正熙帝": "穆凝睿" };
+function emperorPersonal(e){ return (e && e.personal) || PERSONAL_FALLBACK[(e && e.name) || ""] || ""; }
+function emperorByName(n){
+  if(!n) return null;
+  return EMPERORS.find(e => e.name === n || emperorPersonal(e) === n) || null;
+}
+
+function refreshPeople(){
+  const emp = currentEmperor();
+  state.people = STORE.people.filter(p => p.emperor === emp.name).map(p => p.name);
+}
+
+function detailOf(name){
+  return STORE.people.find(p => p.name === name) || null;
+}
+function titleOf(name){
+  const d = detailOf(name);
+  return d ? (d.title || "") : "";
+}
+
+/* ================================================================
+   6. 侧边栏
+   ================================================================ */
+function renderSide(){
+  const list = document.getElementById("empList");
+  let html = `<button class="emp sideNav${state.sideView==="world"?" on":""}" data-view="world">世界记事</button>`;
+  html += `<button class="emp sideNav${state.sideView==="family"?" on":""}" data-view="family">家族记事</button>`;
+  html += EMPERORS.map((e,i) => {
+    const n = STORE.people.filter(p => p.emperor === e.name).length;
+    const on = i === state.empIdx;
+    return `<div class="empRow">
+      <button class="emp empRowBtn" data-i="${i}">
+        <span class="empMain">${e.name}<span class="sub">${n} 位人物</span></span>
+        <span class="empArrow">${state.empSubOpen ? "▴" : "▾"}</span>
+      </button>
+    </div>` + (state.empSubOpen ? `<div class="empSub">
+      <button class="emp subitem${state.sideView==="emperor"?" on":""}" data-view="emperor">皇帝记事</button>
+      <button class="emp subitem${state.sideView==="consort"?" on":""}" data-view="consort">妃嫔记事</button>
+    </div>` : "");
+  }).join("");
+  list.innerHTML = html;
+
+  /* 整行（含右侧箭头符号）点按都只展开 / 收起子条目，不切换视图、不持久高亮 */
+  list.querySelectorAll("[data-i]").forEach(b => b.addEventListener("click", () => {
+    const i = +b.dataset.i;
+    if(i !== state.empIdx){
+      state.empIdx = i;
+      state.emperor = EMPERORS[i].name;
+      state.empSubOpen = true;
+      refreshPeople();
+    }else{
+      state.empSubOpen = !state.empSubOpen;
+    }
+    renderSide();
+    renderAll();
+  }));
+  list.querySelectorAll("[data-view]").forEach(b => b.addEventListener("click", () => {
+    state.sideView = b.dataset.view;
+    /* 回到世界记事时默认展示全部归属，避免上一次停留在某一类筛选里 */
+    if(state.sideView === "world"){
+      state.worldFilter = "全部";
+      document.querySelectorAll("#worldFilters .scopeBtn").forEach(x =>
+        x.classList.toggle("on", x.dataset.scope === "全部"));
+    }
+    renderSide();
+    renderAll();
+  }));
+}
+
+/* 视图切换：世界记事 / 皇帝记事 / 妃嫔记事 */
+function applyEmpLayout(){
+  const v = state.sideView;
+  document.getElementById("empCol").style.display = v === "emperor" ? "block" : "none";
+  document.getElementById("worldPanel").style.display = v === "world" ? "" : "none";
+  document.getElementById("familyPanel").style.display = v === "family" ? "" : "none";
+  document.getElementById("detail").style.display = v === "consort" ? "" : "none";
+  document.getElementById("matPanel").style.display = v === "consort" ? "" : "none";
+  document.getElementById("legendBar").style.display = v === "consort" ? "" : "none";
+  document.getElementById("notePanel").style.display = v === "consort" ? "" : "none";
+}
+document.getElementById("sideBtn").addEventListener("click", e => {
+  const s = document.getElementById("side");
+  const hidden = s.style.display === "none";
+  s.style.display = hidden ? "" : "none";
+  e.target.textContent = hidden ? "‹ 收起" : "› 展开";
+});
+
+/* ================================================================
+   7. 主表
+   ================================================================ */
+const headEl = document.getElementById("head");
+const bodyEl = document.getElementById("body");
+const detailEl = document.getElementById("detail");
+
+/* ---------- 表格涂选（鼠标拖动连选 / Ctrl 点选） ---------- */
+if(!state.sel) state.sel = new Set();
+let painting = false, paintStart = null, suppressClick = false;
+
+function selKey(a, b){ return a + "||" + b; }
+
+function updateSelBar(){
+  const bar = document.getElementById("selBar");
+  if(!bar) return;
+  const n = state.sel.size;
+  document.getElementById("selCount").textContent = `已选 ${n} 个关系格`;
+  bar.style.display = n ? "flex" : "none";
+}
+
+function paintCell(td){
+  const a = td.dataset.a, b = td.dataset.b;
+  if(!a || !b) return;
+  if(state.sel.has(selKey(a, b))) return;
+  state.sel.add(selKey(a, b));
+  td.classList.add("pick");
+}
+
+function clearSel(){
+  state.sel.clear();
+  bodyEl.querySelectorAll("td.cell.pick").forEach(td => td.classList.remove("pick"));
+  updateSelBar();
+}
+
+function cellDown(ev, td){
+  if(ev.button !== 0) return;
+  const a = td.dataset.a, b = td.dataset.b;
+  if(!a || !b) return;
+  if(ev.ctrlKey || ev.metaKey){
+    const k = selKey(a, b);
+    if(state.sel.has(k)){ state.sel.delete(k); td.classList.remove("pick"); }
+    else paintCell(td);
+    updateSelBar();
+    suppressClick = true;
+    ev.preventDefault();
+    return;
+  }
+  paintStart = { a, b, td };
+  painting = true;
+  suppressClick = false;
+}
+
+function cellEnter(td){
+  if(!painting || !paintStart) return;
+  const a = td.dataset.a, b = td.dataset.b;
+  if(!a || !b) return;
+  if(a === paintStart.a && b === paintStart.b) return;
+  paintCell(paintStart.td);
+  paintCell(td);
+  suppressClick = true;
+  document.body.classList.add("painting");
+  updateSelBar();
+}
+
+document.addEventListener("mouseup", () => {
+  if(painting) document.body.classList.remove("painting");
+  painting = false;
+  paintStart = null;
+});
+
+document.getElementById("selClear").addEventListener("click", clearSel);
+document.getElementById("selDel").addEventListener("click", openBatch);
+
+function renderTable(){
+  const P = state.people;
+  [...state.sel].forEach(k => {
+    const [a, b] = k.split("||");
+    if(!P.includes(a) || !P.includes(b)) state.sel.delete(k);
+  });
+  let h = "<th>主要人物 ＼ 关联对象</th>";
+  P.forEach(n => { h += `<th class="hd" data-id="${esc(n)}">${esc(n)}<span class="t">${esc(titleOf(n))||"—"}</span></th>`; });
+  headEl.innerHTML = h;
+
+  if(!P.length){
+    bodyEl.innerHTML = `<tr><td colspan="2"><div class="empty"><b>这一朝还没有人物</b>点上方「＋ 人物」建档，建好就能在这里记录彼此的关系</div></td></tr>`;
+    document.getElementById("matTitle").textContent =
+      `${currentEmperor().name} · ${yearLabel(state.year)}${monthLabel(state.month)}　尚无人物`;
+    return;
+  }
+
+  let rows = "";
+  P.forEach(a => {
+    rows += `<tr><th class="hd" data-id="${a}">${a}<span class="t">${titleOf(a)||"—"}</span></th>`;
+    P.forEach(b => {
+      if(a === b){ rows += `<td class="self">—</td>`; return; }
+      const cur = relAt(state.year, a, b);
+      const upd = changedThisYear(state.year, a, b) ? " upd" : "";
+      const inner = cur ? `<span class="lv lv-${cur.level}">${cur.level}</span>`
+                        : `<span class="lv lv-none">待录</span>`;
+      rows += `<td class="cell${upd}" data-a="${a}" data-b="${b}">${inner}</td>`;
+    });
+    rows += "</tr>";
+  });
+  bodyEl.innerHTML = rows;
+
+  bodyEl.querySelectorAll("td.cell").forEach(td => {
+    if(state.sel.has(selKey(td.dataset.a, td.dataset.b))) td.classList.add("pick");
+    td.addEventListener("click", onCell);
+    td.addEventListener("mousedown", ev => cellDown(ev, td));
+    td.addEventListener("mouseenter", () => cellEnter(td));
+  });
+  updateSelBar();
+  headEl.querySelectorAll("th.hd").forEach(th => th.addEventListener("click", () => openCard(th.dataset.id)));
+  bodyEl.querySelectorAll("th.hd").forEach(th => th.addEventListener("click", () => openCard(th.dataset.id)));
+
+  document.getElementById("matTitle").textContent =
+    `${currentEmperor() ? currentEmperor().name : ""} 人物关系表 · ${yearLabel(state.year)}${monthLabel(state.month)}`;
+}
+
+function resetDetail(){
+  detailEl.innerHTML = `<span class="ph">点击表格中的关系格子，这里会显示原因</span>`;
+}
+function onCell(e){
+  if(suppressClick){ suppressClick = false; return; }
+  const td = e.currentTarget;
+  bodyEl.querySelectorAll("td.cell").forEach(c => c.classList.remove("sel"));
+  td.classList.add("sel");
+
+  const a = td.dataset.a, b = td.dataset.b;
+  const cur = relAt(state.year, a, b);
+  const prev = relAt(state.year - 1, a, b);
+  const changed = changedThisYear(state.year, a, b);
+
+  if(!cur){
+    detailEl.innerHTML = `<div class="pair">${a}<span class="arrow">→</span>${b}</div>
+      <span class="lv lv-none">待录</span>
+      <div class="rv"><b>${yearLabel(state.year)}：</b>这段关系还没有记录，可用右侧「添加」补一条。</div>`;
+    attachCellOps(a, b, null);
+    return;
+  }
+  let shift = "";
+  if(changed){
+    shift = (prev && prev.level !== cur.level)
+      ? `<span class="shift">${yearLabel(state.year-1)}【${prev.level}】→ ${yearLabel(state.year)}【${cur.level}】</span>`
+      : `<span class="shift">本年更新</span>`;
+  }
+  detailEl.innerHTML =
+    `<div class="pair">${a}<span class="arrow">→</span>${b}</div>
+     <div>${relHTML(cur, prev, changed)}</div>
+     <div class="rv"><b>影响因素：</b>${factorsHTML(cur.factors)}</div>
+     <div>${shift}${cur.until ? `<span class="shift">区间 ${yearLabel(cur.since)}–${yearLabel(cur.until)}</span>` : ""}</div>`;
+  attachCellOps(a, b, cur);
+}
+
+/* 详情栏右侧的「添加 / 删除」 */
+function attachCellOps(a, b, cur){
+  const box = document.createElement("div");
+  box.className = "dops";
+  box.innerHTML = `<button class="mini-btn" data-op="add">添加</button>
+                   <button class="mini-btn danger" data-op="del">删除</button>`;
+  detailEl.appendChild(box);
+  box.querySelector('[data-op="add"]').addEventListener("click", () => {
+    openEditor({ from: a, to: b, year: state.year,
+                 level: cur ? cur.level : "一般",
+                 factors: cur ? cur.factors.slice() : [] });
+  });
+  box.querySelector('[data-op="del"]').addEventListener("click", () => openDel(a, b));
+}
+
+/* ================================================================
+   8. 记事
+   ================================================================ */
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+
+/* ---------- 日期：从正文开头解析「年号X年X月X日X时」 ---------- */
+const CN_NUM = { "零":0, "〇":0, "一":1, "二":2, "两":2, "三":3, "四":4, "五":5, "六":6, "七":7, "八":8, "九":9 };
+function cnNum(s){
+  if(!s) return 0;
+  if(/^\d+$/.test(s)) return parseInt(s, 10);
+  if(s === "元") return 1;
+  let total = 0, cur = 0;
+  for(const ch of s){
+    if(ch === "十"){ total += (cur || 1) * 10; cur = 0; }
+    else if(CN_NUM[ch] !== undefined){ cur = CN_NUM[ch]; }
+  }
+  return total + cur;
+}
+
+function parseNoteDate(text){
+  const t = String(text || "").replace(/^\s+/, "");
+  const m = t.match(/^(?:羽朝)?([^\d\s]{1,4}?)(元|\d{1,3}|[零〇一二三四五六七八九十]{1,4})年(?:(\d{1,2}|[零〇一二三四五六七八九十]{1,3})月)?(?:(\d{1,2}|[零〇一二三四五六七八九十]{1,3})日)?(?:\s*(子|丑|寅|卯|辰|巳|午|未|申|酉|戌|亥)(?:时|时初|时正)?)?/);
+  if(!m) return null;
+  return {
+    era: m[1],
+    year: cnNum(m[2]),
+    month: cnNum(m[3] || 0),
+    day: cnNum(m[4] || 0),
+    shichen: m[5] ? SHICHEN.indexOf(m[5]) + 1 : 0,
+    dateText: t.slice(0, m[0].length).trim()
+  };
+}
+
+function noteDate(e){
+  if(e.dateText) return e.dateText;   // 保留记事原本的日期写法
+  const p = parseNoteDate(e.raw || e.text || "");
+  if(p) return p.dateText;
+  const m = e.month ? e.month + "月" : "";
+  const d = e.day ? e.day + "日" : "";
+  return e.year ? `${state.era}${e.year}年${m}${d}` : "未记日期";
+}
+
+/* 排序键：年、月、日、时辰（十二时辰） */
+function noteKey(e){
+  const p = parseNoteDate(e.raw || e.text || "");
+  const k = p ? [p.year, p.month, p.day, p.shichen]
+              : (e.year ? [e.year, e.month || 0, e.day || 0, 0] : null);
+  if(!k) return null;
+  return k;
+}
+
+function sortNoteList(list, asc){
+  const dated = [], undated = [];
+  list.forEach((e, i) => {
+    const k = noteKey(e);
+    (k ? dated : undated).push({ e, i, k });
+  });
+  dated.sort((a, b) => {
+    for(let j = 0; j < 4; j++){
+      if(a.k[j] !== b.k[j]) return (a.k[j] - b.k[j]) * (asc ? 1 : -1);
+    }
+    return a.i - b.i;
+  });
+  return dated.map(x => x.e).concat(undated.map(x => x.e));
+}
+
+function sortLabel(){ return state.noteAsc ? "时间正序 ↑" : "时间倒序 ↓"; }
+function refreshSortLabels(){
+  document.querySelectorAll("[data-sort]").forEach(b => { b.textContent = sortLabel(); });
+}
+
+function notePeopleHTML(e){
+  const names = (e.people || []);
+  if(!names.length) return "";
+  const parts = names.map(n => {
+    if(detailOf(n)) return `<button type="button" class="pname" data-p="${esc(n)}">${esc(n)}</button>`;
+    if(emperorByName(n)) return `<button type="button" class="pname" data-emp="${esc(n)}">${esc(n)}</button>`;
+    return `<span>${esc(n)}</span>`;
+  });
+  return `<span class="np">　〔${parts.join("、")}〕</span>`;
+}
+
+function noteHTML(e, live){
+  const tags = [];
+  if(e.scope) tags.push(e.scope.replace("记事",""));
+  if(e.kind) tags.push(e.kind);
+  if(e.type) tags.push(e.type);
+  const cls = live ? "note live" : "note";
+  return `<div class="${cls}" data-eid="${live ? esc(e.id) : ""}">
+    <span class="dt">${noteDate(e)}</span>
+    <span class="tx">${esc(e.text)}${notePeopleHTML(e)}</span>
+    ${tags.length ? `<span class="tg">${esc(tags.join("·"))}</span>` : ""}
+    ${live ? `<span class="ne">编辑</span>` : ""}
+  </div>`;
+}
+
+/* 记事末尾的〔人名〕：点一下直接打开那个人的人物卡；帝王本名则打开帝王卡 */
+function bindNameChips(root){
+  root.querySelectorAll(".pname").forEach(b => b.addEventListener("click", ev => {
+    ev.stopPropagation();
+    const nm = document.getElementById("noteMask");
+    if(nm && nm.classList.contains("show")) nm.classList.remove("show");
+    if(b.dataset.emp){
+      const emp = emperorByName(b.dataset.emp);
+      if(emp) openEmperorCard(emp);
+      return;
+    }
+    openCard(b.dataset.p);
+  }));
+}
+
+function renderNotes(){
+  const emp = currentEmperor();
+  const list = EVENTS.filter(e => e.scope === "妃嫔记事");
+  const sorted = sortNoteList(list, state.noteAsc);
+  document.getElementById("noteTitle").textContent =
+    `${emp ? emp.name : ""} · 妃嫔记事`;
+  document.getElementById("noteCount").textContent = `共 ${sorted.length} 条 · 本机存档`;
+  const box = document.getElementById("noteList");
+  box.innerHTML = sorted.length
+    ? sorted.map(e => noteHTML(e, true)).join("") +
+      `<div class="note-edit-tip">点任意一条可修改或删除；点记事末尾的〔人名〕可直接打开她的人物卡。</div>`
+    : `<div class="empty"><b>还没有记事</b>新增记事时，把归属选为「妃嫔记事」，就会归到这里</div>`;
+  box.querySelectorAll(".note.live").forEach(el => el.addEventListener("click", () => {
+    openNoteEdit(el.dataset.eid);
+  }));
+  bindNameChips(box);
+}
+
+/* ---------- 世界记事：这一朝所有帝王的记事 ---------- */
+function renderWorldNotes(){
+  const f = state.worldFilter || "全部";
+  const list = EVENTS.filter(e => f === "全部" || e.scope === f);
+  const sorted = sortNoteList(list, state.noteAsc);
+  document.getElementById("worldCount").textContent = `共 ${sorted.length} 条`;
+  const box = document.getElementById("worldList");
+  box.innerHTML = sorted.length
+    ? sorted.map(e => noteHTML(e, true)).join("")
+    : `<div class="empty"><b>这个分类还没有记事</b>换一个归属，或点上方「＋ 记事」新增</div>`;
+  box.querySelectorAll(".note.live").forEach(el => el.addEventListener("click", () => {
+    openNoteEdit(el.dataset.eid);
+  }));
+  bindNameChips(box);
+}
+
+/* ---------- 家族记事：归属为家族记事的条目 ---------- */
+function renderFamilyNotes(){
+  const list = EVENTS.filter(e => e.scope === "家族记事");
+  const sorted = sortNoteList(list, state.noteAsc);
+  document.getElementById("familyCount").textContent = `共 ${sorted.length} 条`;
+  const box = document.getElementById("familyList");
+  box.innerHTML = sorted.length
+    ? sorted.map(e => noteHTML(e, true)).join("")
+    : `<div class="empty"><b>这个分类还没有记事</b>换一个归属，或点上方「＋ 记事」新增</div>`;
+  box.querySelectorAll(".note.live").forEach(el => el.addEventListener("click", () => {
+    openNoteEdit(el.dataset.eid);
+  }));
+  bindNameChips(box);
+}
+
+/* ---------- 皇帝记事：归属为皇帝记事的条目 ---------- */
+function renderEmperorNotes(){
+  const emp = currentEmperor();
+  if(!emp) return;
+  const list = EVENTS.filter(e => e.scope === "皇帝记事");
+  const sorted = sortNoteList(list, state.noteAsc);
+  document.getElementById("empNoteTitle").textContent =
+    `${emp.name} · 记事`;
+  const box = document.getElementById("empNoteList");
+  box.innerHTML = sorted.length
+    ? sorted.map(e => noteHTML(e, true)).join("")
+    : `<div class="empty"><b>还没有记事</b>新增记事时，把归属选为「皇帝记事」，就会归到这里</div>`;
+  box.querySelectorAll(".note.live").forEach(el => el.addEventListener("click", () => {
+    openNoteEdit(el.dataset.eid);
+  }));
+  bindNameChips(box);
+}
+
+/* ================================================================
+   9. 纪年轴（主页 + 1v1）
+   ================================================================ */
+const ticksEl = document.getElementById("ticks");
+
+function buildTimeline(container, small){
+  let html = "";
+  for(let y = state.minY; y <= state.maxY; y++){
+    const on = y === state.year ? " on" : "";
+    const ev = EVENTS.some(e => e.year === y) ? " has-evt" : "";
+    html += `<div class="tick${on}${ev}" data-y="${y}"><div class="mark"></div><div class="yr">${shortLabel(y)}</div></div>`;
+  }
+  container.innerHTML = html;
+  container.querySelectorAll(".tick").forEach(t => t.addEventListener("click", () => setYear(+t.dataset.y)));
+}
+
+function bindHover(container){
+  container.addEventListener("mousemove", e => {
+    const ts = container.querySelectorAll(".tick");
+    let best = Infinity, target = null;
+    ts.forEach(t => {
+      const r = t.getBoundingClientRect();
+      const d = Math.abs(e.clientX - (r.left + r.width/2));
+      if(d < best){ best = d; target = t; }
+    });
+    if(target) setYear(+target.dataset.y);
+  });
+}
+
+function setYear(y){
+  if(y === state.year) return;
+  state.year = y;
+  const yi = document.getElementById("yrIn");
+  if(yi) yi.value = y;
+  renderTable();
+  resetDetail();
+  if(state.cardId) renderCard(state.cardId);
+  if(state.view === "duel"){ renderDuelTable(); }
+  buildTimeline(ticksEl);
+  const dt = document.getElementById("dTicks");
+  if(dt) buildTimeline(dt);
+  refreshLabels();
+}
+
+/* ================================================================
+   10. 人物卡
+   ================================================================ */
+const maskEl = document.getElementById("mask");
+const cardView = document.getElementById("cardView");
+const duelView = document.getElementById("duelView");
+
+function buildMini(tbody, selfId, dir){
+  let html = "";
+  state.people.forEach(other => {
+    if(other === selfId) return;
+    const from = dir === "out" ? selfId : other;
+    const to   = dir === "out" ? other : selfId;
+    const cur = relAt(state.year, from, to);
+    const prev = relAt(state.year - 1, from, to);
+    const changed = changedThisYear(state.year, from, to);
+
+    html += `<tr>
+      <td class="who">${other}<span class="t">${titleOf(other)||"—"}</span></td>
+      <td class="rel">${relHTML(cur, prev, changed)}</td>
+      <td class="rsn">${cur ? factorsHTML(cur.factors) : '<span class="fchip f-neu">未记录</span>'}</td>
+      <td class="ops"><button class="exp" data-other="${other}">展开</button></td>
+    </tr>`;
+  });
+  tbody.innerHTML = html;
+  tbody.querySelectorAll(".exp").forEach(b => b.addEventListener("click", ev => {
+    ev.stopPropagation();
+    openDuel(b.dataset.other, dir);
+  }));
+}
+
+function renderCard(id){
+  const d = detailOf(id);
+  document.getElementById("mName").textContent = id;
+  const bits = [];
+  if(d && d.title) bits.push(d.title);
+  if(d && d.honor) bits.push("封号 " + d.honor);
+  document.getElementById("mTitle").textContent = bits.join(" · ") || (currentEmperor() ? currentEmperor().name + " 后宫人物" : "");
+
+  let info = "";
+  if(d){
+    info += `<div>所属家族<b>${esc(d.family) || "—"}</b></div>`;
+    if(d.kinList && d.kinList.length){
+      const ks = d.kinList.map(k => k.post
+        ? `${esc(k.name)}<span class="kpost">（${esc(k.post)}）</span>`
+        : esc(k.name)).join("、");
+      info += `<div>族亲<b>${ks}</b></div>`;
+    }else if(d.kin){
+      info += `<div>族亲<b>${esc(d.kin)}</b></div>`;
+    }
+    if(d.children) info += `<div>皇嗣<b>${esc(d.children)}</b></div>`;
+    if(d.spouse) info += `<div>配偶<b>${esc(d.spouse)}</b></div>`;
+    const tr = d.traits || {};
+    TRAIT_KEYS.forEach(k => {
+      if(tr[k]) info += `<div>${k}<b>${esc(tr[k])}</b></div>`;
+    });
+    if(d.note) info += `<div>备注<b>${esc(d.note)}</b></div>`;
+  }
+  info += `<div>纪年<b>${yearLabel(state.year)}${monthLabel(state.month)}</b></div><div style="margin-left:auto;color:#8a7a60">全部档案存于本机</div>`;
+  document.getElementById("mInfo").innerHTML = info;
+
+  document.getElementById("mSecA").textContent = `${id} 对其他人`;
+  document.getElementById("mSecB").textContent = `其他人对 ${id}`;
+  buildMini(document.getElementById("mOut"), id, "out");
+  buildMini(document.getElementById("mIn"), id, "in");
+
+  const prevBtn = document.getElementById("prevYr");
+  const nextBtn = document.getElementById("nextYr");
+  prevBtn.style.display = state.year <= state.minY ? "none" : "";
+  nextBtn.style.display = state.year >= state.maxY ? "none" : "";
+  prevBtn.textContent = "‹ " + (state.year > state.minY ? yearLabel(state.year-1) : "");
+  nextBtn.textContent = (state.year < state.maxY ? yearLabel(state.year+1) : "") + " ›";
+}
+
+function openCard(id){
+  state.cardId = id;
+  state.view = "card";
+  duelView.style.display = "none";
+  cardView.style.display = "block";
+  renderCard(id);
+  maskEl.classList.add("show");
+  document.body.style.overflow = "hidden";
+}
+function closeCard(){
+  state.cardId = null;
+  state.view = "card";
+  maskEl.classList.remove("show");
+  document.body.style.overflow = "";
+}
+document.getElementById("prevYr").addEventListener("click", () => {
+  if(state.year > state.minY) setYear(state.year - 1);
+  else toast("已经是" + state.era + "元年了");
+});
+document.getElementById("nextYr").addEventListener("click", () => {
+  if(state.year < state.maxY) setYear(state.year + 1);
+  else toast("已经是最后一年（" + yearLabel(state.maxY) + "）");
+});
+
+document.getElementById("mClose").addEventListener("click", closeCard);
+document.getElementById("dClose").addEventListener("click", closeCard);
+maskEl.addEventListener("click", e => { if(e.target === maskEl) closeCard(); });
+document.addEventListener("keydown", e => {
+  if(e.key !== "Escape") return;
+  const ids = ["personMask", "noteEditMask", "empMask", "empCardMask", "noteMask", "rowMask", "delMask", "batchMask", "confirmMask", "relMask"];
+  for(const id of ids){
+    const el = document.getElementById(id);
+    if(el && el.classList.contains("show")){ el.classList.remove("show"); return; }
+  }
+  const mk = document.getElementById("mask");
+  if(mk && mk.classList.contains("show")) closeCard();
+});
+
+/* ================================================================
+   11. 1v1
+   ================================================================ */
+function openDuel(other, dir){
+  if(dir === "in"){
+    state.duelA = other;
+    state.duelB = state.cardId;
+  }else{
+    state.duelA = state.cardId;
+    state.duelB = other;
+  }
+  state.view = "duel";
+  state.selYear = null;
+  cardView.style.display = "none";
+  duelView.style.display = "block";
+  document.getElementById("dTicks");
+  buildTimeline(document.getElementById("dTicks"));
+  renderDuelTable();
+  renderDuelNote();
+}
+function backToCard(){
+  state.view = "card";
+  state.selYear = null;
+  duelView.style.display = "none";
+  cardView.style.display = "block";
+  renderCard(state.cardId);
+}
+document.getElementById("dBack").addEventListener("click", backToCard);
+document.getElementById("dSwap").addEventListener("click", () => {
+  const t = state.duelA; state.duelA = state.duelB; state.duelB = t;
+  renderDuelTable(); renderDuelNote();
+});
+document.getElementById("dEdit").addEventListener("click", () => {
+  const A = state.duelA, B = state.duelB;
+  const cur = relAt(state.year, A, B);
+  openEditor({ from: A, to: B, year: state.year,
+               level: cur ? cur.level : "一般",
+               factors: cur ? cur.factors.slice() : [] });
+});
+document.getElementById("dDel").addEventListener("click", () => {
+  openDel(state.duelA, state.duelB);
+});
+document.getElementById("dAll").addEventListener("click", () => {
+  const A = state.duelA, B = state.duelB;
+  const list = pairEvents(A, B, null, null);   // 所有年代
+  openNotes(`${A} 与 ${B} 的记事`, list, `全部年代 · 共 ${list.length} 条`);
+});
+
+function renderDuelNote(){
+  const A = state.duelA, B = state.duelB;
+  document.getElementById("dTitle").textContent = `${A} ⇄ ${B}`;
+  document.getElementById("dSub").textContent = `${A} 对 ${B} 的态度`;
+  const total = STORE.changes.filter(c => c.from===A && c.to===B && c.since <= state.year).length;
+  document.getElementById("dNote").innerHTML =
+    `<span>截至 ${yearLabel(state.year)}，这段关系共 ${total} 次变动</span>
+     <span style="color:#9a8d78">｜点某一行可添加 / 修改 / 删除关系；行尾「查看记事」看当年的记事</span>`;
+}
+
+function renderDuelTable(){
+  const A = state.duelA, B = state.duelB;
+  let html = "";
+  for(let y = state.minY; y <= state.maxY; y++){
+    const cur = relAt(y, A, B);
+    const prev = relAt(y-1, A, B);
+    const changed = changedThisYear(y, A, B);
+    const cls = "row" + (y === state.year ? " cur" : "");
+    html += `<tr class="${cls}" data-y="${y}">
+      <td class="who">${yearLabel(y)}${y===state.year?'<span class="t">当前</span>':''}</td>
+      <td class="rel">${relHTML(cur, prev, changed)}</td>
+      <td class="rsn">${cur ? factorsHTML(cur.factors) : '<span class="fchip f-neu">未记录</span>'}</td>
+      <td class="ops"><button class="exp" data-ny="${y}">查看记事</button></td>
+    </tr>`;
+  }
+  document.getElementById("dBody").innerHTML = html;
+  document.getElementById("dBody").querySelectorAll("tr.row").forEach(tr => {
+    tr.addEventListener("click", () => openRow(+tr.dataset.y));
+  });
+  document.getElementById("dBody").querySelectorAll("[data-ny]").forEach(btn => {
+    btn.addEventListener("click", ev => {
+      ev.stopPropagation();
+      const y = +btn.dataset.ny;
+      const list = pairEvents(state.duelA, state.duelB, y, null);
+      openNotes(`${yearLabel(y)} · ${state.duelA} 与 ${state.duelB} 的记事`, list, `共 ${list.length} 条`);
+    });
+  });
+}
+
+function pairEvents(A, B, year, upto){
+  const list = EVENTS.filter(e => {
+    const pp = e.people || [];
+    const hit = pp.includes(A) || pp.includes(B);
+    if(!hit) return false;
+    if(year != null) return e.year === year;
+    if(upto != null) return e.year <= upto;
+    return true;              // upto 为 null：所有年代
+  });
+  return sortNoteList(list, state.noteAsc);
+}
+
+/* ---------- 记事弹窗（可切换时间正序 / 倒序） ---------- */
+const noteMask = document.getElementById("noteMask");
+let noteModalCtx = null;
+
+function renderNoteModal(){
+  if(!noteModalCtx) return;
+  const { title, list, sub } = noteModalCtx;
+  const sorted = sortNoteList(list, state.noteAsc);
+  document.getElementById("nTitle").textContent = title;
+  const base = (sub || "").replace(/共\s*\d+\s*条/g, "").replace(/\s*·\s*$/, "").trim();
+  document.getElementById("nSub").textContent =
+    (base ? base + " · " : "") + `共 ${sorted.length} 条 · ` + sortLabel();
+  document.getElementById("nList").innerHTML = sorted.length
+    ? sorted.map(e => noteHTML(e, false)).join("")
+    : `<div class="note"><span class="tx" style="color:#857a6a">没有相关记事</span></div>`;
+  bindNameChips(document.getElementById("nList"));
+}
+
+function openNotes(title, list, sub){
+  noteModalCtx = { title, list, sub };
+  renderNoteModal();
+  noteMask.classList.add("show");
+  document.getElementById("nList").scrollTop = 0;
+  refreshSortLabels();
+}
+document.getElementById("nClose").addEventListener("click", () => noteMask.classList.remove("show"));
+noteMask.addEventListener("click", e => { if(e.target === noteMask) noteMask.classList.remove("show"); });
+
+/* ---------- 1v1 单行操作弹窗 ---------- */
+const rowMask = document.getElementById("rowMask");
+let rowCtx = null;
+
+function openRow(y){
+  const A = state.duelA, B = state.duelB;
+  rowCtx = { A, B, y };
+  const cur = relAt(y, A, B);
+  const own = STORE.changes.find(c => c.from === A && c.to === B && c.since === y);
+
+  document.getElementById("rowTitle").textContent = `${yearLabel(y)} · ${A} ⇄ ${B}`;
+  document.getElementById("rowSub").textContent = `${A} 对 ${B} 的态度`;
+  document.getElementById("rowInfo").innerHTML =
+    `<div>这一年的关系：` + (cur ? `<span class="lv lv-${cur.level}">${cur.level}</span>` : `<span class="lv lv-none">待录</span>`) + `</div>` +
+    (own
+      ? `<div style="color:#7b5522">这一年有独立记录（自 ${yearLabel(own.since)} 起${own.until ? ` 至 ${yearLabel(own.until)}` : ""}）。</div>`
+      : `<div style="color:#7a7062">这一年用的是继承来的关系（自 ${yearLabel(cur ? cur.since : 1)} 起），没有独立记录可单独删除。</div>`);
+  document.getElementById("rowDel").style.display = own ? "" : "none";
+  rowMask.classList.add("show");
+}
+
+document.getElementById("rowEdit").addEventListener("click", () => {
+  if(!rowCtx) return;
+  const { A, B, y } = rowCtx;
+  const cur = relAt(y, A, B);
+  rowMask.classList.remove("show");
+  openEditor({ from: A, to: B, year: y,
+               level: cur ? cur.level : "一般",
+               factors: cur ? cur.factors.slice() : [] });
+});
+
+document.getElementById("rowDel").addEventListener("click", () => {
+  if(!rowCtx) return;
+  const { A, B, y } = rowCtx;
+  STORE.changes = STORE.changes.filter(c => !(c.from === A && c.to === B && c.since === y));
+  saveStore();
+  rowMask.classList.remove("show");
+  renderDuelTable(); renderDuelNote();
+  renderTable(); resetDetail();
+  if(state.cardId) renderCard(state.cardId);
+  toast(`${A} → ${B}：${yearLabel(y)} 的记录已删除`);
+});
+
+document.getElementById("rowNotes").addEventListener("click", () => {
+  if(!rowCtx) return;
+  const { A, B, y } = rowCtx;
+  const list = pairEvents(A, B, y, null);
+  rowMask.classList.remove("show");
+  openNotes(`${yearLabel(y)} · ${A} 与 ${B} 的记事`, list, `共 ${list.length} 条`);
+});
+
+document.getElementById("rowClose").addEventListener("click", () => rowMask.classList.remove("show"));
+rowMask.addEventListener("click", e => { if(e.target === rowMask) rowMask.classList.remove("show"); });
+
+/* 人物卡里的「全部记事」：这个人全部年代的记事 */
+document.getElementById("mNotes").addEventListener("click", () => {
+  const id = state.cardId;
+  if(!id) return;
+  const list = sortNoteList(EVENTS.filter(e => (e.people || []).includes(id)), state.noteAsc);
+  openNotes(`${id} 的记事`, list, `全部年代 · 共 ${list.length} 条`);
+});
+
+/* ---------- 批量删除 ---------- */
+const batchMask = document.getElementById("batchMask");
+
+function openBatch(){
+  const list = [...state.sel].map(k => k.split("||")).sort();
+  if(!list.length){ toast("先在表里选几个格子"); return; }
+  document.getElementById("btSub").textContent =
+    `共 ${list.length} 个格子 · ${yearLabel(state.year)}${monthLabel(state.month)}`;
+  const show = list.slice(0, 12).map(([a, b]) => {
+    const cur = relAt(state.year, a, b);
+    return `<span style="white-space:nowrap">${a} <span style="color:#9a8d78">→</span> ${b}　` +
+           (cur ? `<span class="lv lv-${cur.level}">${cur.level}</span>` : `<span class="lv lv-none">待录</span>`) + `</span>`;
+  }).join("　｜　");
+  document.getElementById("btInfo").innerHTML = show + (list.length > 12 ? `　等 ${list.length} 个` : "");
+  batchMask.classList.add("show");
+}
+function closeBatch(){ batchMask.classList.remove("show"); }
+
+document.getElementById("btYear").addEventListener("click", () => batchDelete("year"));
+document.getElementById("btAll").addEventListener("click", () => batchDelete("all"));
+document.getElementById("btCancel").addEventListener("click", closeBatch);
+document.getElementById("btClose").addEventListener("click", closeBatch);
+batchMask.addEventListener("click", e => { if(e.target === batchMask) closeBatch(); });
+
+function batchDelete(scope){
+  const list = [...state.sel].map(k => k.split("||"));
+  let touched = 0;
+
+  if(scope === "all"){
+    list.forEach(([a, b]) => {
+      if(STORE.base[a]) delete STORE.base[a][b];
+      STORE.changes = STORE.changes.filter(c => !(c.from === a && c.to === b));
+      touched++;
+    });
+  }else{
+    list.forEach(([a, b]) => {
+      const had = STORE.changes.some(c => c.from === a && c.to === b && c.since === state.year);
+      if(had){
+        STORE.changes = STORE.changes.filter(c => !(c.from === a && c.to === b && c.since === state.year));
+        touched++;
+      }
+    });
+  }
+
+  closeBatch();
+  state.sel.clear();
+  saveStore();
+  renderTable(); updateSelBar();
+  resetDetail();
+  if(state.cardId) renderCard(state.cardId);
+  if(state.view === "duel"){ renderDuelTable(); renderDuelNote(); }
+
+  toast(scope === "all"
+    ? `${list.length} 个格子的所有年代关系已删除`
+    : `${yearLabel(state.year)}：删掉 ${touched} 条记录` + (touched ? "" : "（这些格子在当年没有独立记录）"));
+}
+
+/* ================================================================
+   12. 关系编辑器
+   ================================================================ */
+const relMask = document.getElementById("relMask");
+let edLevel = "一般";
+let edFactors = [];
+
+function openEditor(preset){
+  const P = state.people;
+  if(P.length < 2){ toast("至少要有两位人物，才能记录她们之间的关系"); return; }
+  const f = document.getElementById("edFrom");
+  const t = document.getElementById("edTo");
+  f.innerHTML = P.map(n => `<option>${n}</option>`).join("");
+  t.innerHTML = P.map(n => `<option>${n}</option>`).join("");
+  if(preset && preset.from) f.value = preset.from;
+  if(preset && preset.to) t.value = preset.to;
+  if(t.value === f.value && P.length > 1) t.selectedIndex = (f.selectedIndex + 1) % P.length;
+
+  const y0 = preset && preset.year ? preset.year : state.year;
+  document.getElementById("edYear").value = y0;
+  document.getElementById("edEnd").value = preset && preset.end ? preset.end : y0;
+  edScope = preset && preset.scope ? preset.scope : "from";
+  edLevel = preset && preset.level ? preset.level : "一般";
+  edFactors = preset && preset.factors ? preset.factors.slice() : [];
+
+  renderScopePick();
+  renderLevelPick();
+  renderFactorPick();
+  document.getElementById("libBox").style.display = "none";
+  document.getElementById("toggleLib").textContent = "因素库管理（增删 / 改归类）";
+  renderLib();
+  relMask.classList.add("show");
+}
+function renderLevelPick(){
+  document.getElementById("edLevels").innerHTML = LEVELS.map(l =>
+    `<button class="lv lv-${l}${l===edLevel?" wsel":""}" data-l="${l}">${l}</button>`).join("");
+  document.querySelectorAll("#edLevels button").forEach(b => b.addEventListener("click", () => {
+    edLevel = b.dataset.l; renderLevelPick();
+  }));
+}
+
+/* ---------- 作用范围：从这年起 / 所有年代 / 一段时期 ---------- */
+const SCOPE_LABEL = { from: "从这年起生效", all: "所有年代", range: "一段时期" };
+let edScope = "from";
+
+function renderScopePick(){
+  document.getElementById("edScopes").innerHTML =
+    Object.keys(SCOPE_LABEL).map(k =>
+      `<button class="mini-btn${k === edScope ? " wsel" : ""}" data-s="${k}">${SCOPE_LABEL[k]}</button>`
+    ).join("");
+  document.querySelectorAll("#edScopes button").forEach(b => b.addEventListener("click", () => {
+    edScope = b.dataset.s; renderScopePick();
+  }));
+
+  const isAll = edScope === "all";
+  const isRange = edScope === "range";
+  document.getElementById("edYearRow").style.display = isAll ? "none" : "";
+  document.getElementById("edEndRow").style.display = isRange ? "" : "none";
+  document.getElementById("edYearHint").textContent = isRange
+    ? "区间从这里算起（含这一年）"
+    : "从这一年起，直到下一次修改";
+}
+function renderFactorPick(){
+  const groups = {};
+  STORE.factors.forEach(f => {
+    (groups[f.group] = groups[f.group] || []).push(f);
+  });
+  const order = ["血缘亲属","情谊交往","性情相合","相处关系","身份背景","派系关系","地位与荣宠","轻视与偏见","恩怨嫌隙","自定义"];
+  const keys = Object.keys(groups).sort((a,b) => {
+    const ia = order.indexOf(a), ib = order.indexOf(b);
+    return (ia<0?99:ia) - (ib<0?99:ib);
+  });
+  document.getElementById("edFactors").innerHTML = keys.map(g =>
+    `<div class="fgroup"><div class="gtitle">${g}</div><div class="flist">` +
+    groups[g].map(f =>
+      `<span class="fitem ${f.type}${edFactors.includes(f.name)?" picked":""}" data-n="${f.name}">${f.name}</span>`
+    ).join("") + `</div></div>`).join("");
+
+  document.querySelectorAll("#edFactors .fitem").forEach(el => el.addEventListener("click", () => {
+    const n = el.dataset.n;
+    if(edFactors.includes(n)){ edFactors = edFactors.filter(x => x !== n); el.classList.remove("picked"); }
+    else { edFactors.push(n); el.classList.add("picked"); }
+  }));
+}
+
+const TYPE_LABEL = { good:"有利", bad:"不利", neu:"客观" };
+
+function renderLib(){
+  const box = document.getElementById("libBox");
+  box.innerHTML = STORE.factors.map((f,i) =>
+    `<div style="display:flex;align-items:center;gap:8px;padding:3px 10px;font-size:11.5px;color:#3f372d">
+       <span style="flex:1">${f.name}<span style="color:#9a8d78;font-size:9.5px"> · ${f.group}</span></span>
+       <span class="fitem ${f.type}" data-t="${i}" style="cursor:pointer">${TYPE_LABEL[f.type]}</span>
+       <span data-d="${i}" style="font-size:14px;cursor:pointer;color:#a2937e;padding:0 6px">×</span>
+     </div>`).join("");
+  box.querySelectorAll("[data-t]").forEach(el => el.addEventListener("click", () => {
+    const f = STORE.factors[+el.dataset.t];
+    f.type = f.type === "good" ? "bad" : (f.type === "bad" ? "neu" : "good");
+    saveStore(); renderLib(); renderFactorPick();
+  }));
+  box.querySelectorAll("[data-d]").forEach(el => el.addEventListener("click", () => {
+    const i = +el.dataset.d;
+    const name = STORE.factors[i].name;
+    STORE.factors.splice(i, 1);
+    edFactors = edFactors.filter(x => x !== name);
+    saveStore(); renderLib(); renderFactorPick();
+    toast("已从因素库移除：" + name);
+  }));
+}
+
+document.getElementById("toggleLib").addEventListener("click", e => {
+  const box = document.getElementById("libBox");
+  const open = box.style.display !== "none";
+  box.style.display = open ? "none" : "block";
+  e.target.textContent = open ? "因素库管理（增删 / 改归类）" : "收起因素库管理";
+  if(!open) renderLib();
+});
+
+document.getElementById("addFactor").addEventListener("click", () => {
+  const input = document.getElementById("newFactor");
+  const name = input.value.trim();
+  if(!name) return;
+  if(STORE.factors.some(f => f.name === name)){ toast("这条因素已经在库里了"); return; }
+  STORE.factors.push({ name, type: document.getElementById("newType").value, group: "自定义" });
+  edFactors.push(name);
+  saveStore();
+  input.value = "";
+  renderFactorPick();
+  toast("已加入因素库：" + name);
+});
+
+document.getElementById("relSave").addEventListener("click", () => {
+  const from = document.getElementById("edFrom").value;
+  const to = document.getElementById("edTo").value;
+  if(from === to){ toast("主要人物和关联对象不能是同一个人"); return; }
+  if(!edLevel){ toast("请选择关系等级"); return; }
+
+  let since = null, until = null;
+  if(edScope !== "all"){
+    since = parseInt(document.getElementById("edYear").value, 10);
+    if(!since || since < 1){ toast("纪年要填正整数"); return; }
+    if(edScope === "range"){
+      until = parseInt(document.getElementById("edEnd").value, 10);
+      if(!until || until < since){ toast("结束年不能早于起始年"); return; }
+    }
+  }
+
+  /* ---------- 先预览：改前 / 改后 / 会留下什么 ---------- */
+  const probe = edScope === "all" ? 1 : since;
+  const before = relAt(probe, from, to);
+  const chgCount = STORE.changes.filter(c => c.from === from && c.to === to).length;
+
+  const chip = r => r
+    ? `<span class="lv lv-${r.level}">${r.level}</span>` +
+      (r.factors.length ? `<span style="margin-left:6px;font-size:9.5px">${r.factors.map(f => `<span class="fchip">${f}</span>`).join("")}</span>` : "")
+    : `<span class="lv lv-none">待录</span>`;
+
+  let scopeTxt, impact;
+  if(edScope === "all"){
+    scopeTxt = "作用范围：<b>所有年代</b>";
+    impact = `从元年起整段都改为【${edLevel}】` +
+      (chgCount ? `，原有 <b>${chgCount}</b> 条年份变动记录会被清除。` : "。");
+  }else if(edScope === "range"){
+    scopeTxt = `作用范围：<b>${yearLabel(since)} 至 ${yearLabel(until)}</b>`;
+    impact = `这段时期标为【${edLevel}】，其余年份不变。`;
+  }else{
+    scopeTxt = `作用范围：<b>自 ${yearLabel(since)} 起</b>`;
+    impact = `从 ${yearLabel(since)} 起改为【${edLevel}】，直到下一次修改。`;
+  }
+
+  openConfirm("确认这次修改？", `正熙 · ${from} → ${to}`,
+    `<div style="line-height:2.2">
+       <div>${scopeTxt}</div>
+       <div style="margin:10px 0">改前　${chip(before)}</div>
+       <div style="margin-bottom:10px">改后　${chip({ level: edLevel, factors: edFactors })}</div>
+       <div>${impact}</div>
+       <div style="margin-top:10px;color:#8a7a60;font-size:11.5px">
+         年表把每一次保存都算作一次变动。若只是选错了等级、随后再改回来，改回来这一步同样会记成一次变动。
+       </div>
+     </div>`,
+    () => commitRelation({ from, to, scope: edScope, since, until }));
+});
+
+function commitRelation(o){
+  const { from, to, scope, since, until } = o;
+  let msg = "";
+
+  if(scope === "all"){
+    if(!STORE.base[from]) STORE.base[from] = {};
+    STORE.base[from][to] = [edLevel, edFactors.slice()];
+    const old = STORE.changes.filter(c => c.from === from && c.to === to).length;
+    STORE.changes = STORE.changes.filter(c => !(c.from === from && c.to === to));
+    msg = `${from} → ${to}：所有年代【${edLevel}】` + (old ? `（原有 ${old} 条年份记录已清除）` : "");
+  }else{
+    const rec = { from, to, since, until: scope === "range" ? until : null,
+                  level: edLevel, factors: edFactors.slice() };
+    const dup = STORE.changes.findIndex(c => c.from === from && c.to === to && c.since === since);
+    if(dup >= 0) STORE.changes[dup] = rec; else STORE.changes.push(rec);
+    const yy = Math.max(since, until || 0);
+    if(yy > state.maxY) state.maxY = yy;
+    msg = scope === "range"
+      ? `${from} → ${to}：${yearLabel(since)} 至 ${yearLabel(until)}【${edLevel}】`
+      : `${from} → ${to}：自 ${yearLabel(since)} 起【${edLevel}】`;
+  }
+
+  saveStore();
+  relMask.classList.remove("show");
+  renderAll();
+  if(state.cardId) renderCard(state.cardId);
+  if(state.view === "duel"){ renderDuelTable(); renderDuelNote(); }
+  toast(msg + " 已保存");
+}
+
+/* ---------- 保存前的确认框 ---------- */
+const confirmMask = document.getElementById("confirmMask");
+let pendingCommit = null;
+
+function openConfirm(title, sub, body, onOk){
+  document.getElementById("cfTitle").textContent = title;
+  document.getElementById("cfSub").textContent = sub;
+  document.getElementById("cfBody").innerHTML = body;
+  document.getElementById("cfOk").textContent = "确认保存";
+  pendingCommit = onOk;
+  confirmMask.classList.add("show");
+}
+function closeConfirm(){ confirmMask.classList.remove("show"); pendingCommit = null; }
+
+document.getElementById("cfOk").addEventListener("click", () => {
+  const fn = pendingCommit;
+  pendingCommit = null;
+  confirmMask.classList.remove("show");
+  if(fn) fn();
+});
+document.getElementById("cfCancel").addEventListener("click", closeConfirm);
+document.getElementById("cfClose").addEventListener("click", closeConfirm);
+confirmMask.addEventListener("click", e => { if(e.target === confirmMask) closeConfirm(); });
+document.getElementById("relClose").addEventListener("click", () => relMask.classList.remove("show"));
+document.getElementById("relCancel").addEventListener("click", () => relMask.classList.remove("show"));
+relMask.addEventListener("click", e => { if(e.target === relMask) relMask.classList.remove("show"); });
+document.getElementById("relBtn").addEventListener("click", () => openEditor(null));
+
+/* ================================================================
+   12a. 删除关系（区分「只删这一年」和「删所有年代」）
+   ================================================================ */
+const delMask = document.getElementById("delMask");
+let delPair = null;
+
+function openDel(a, b){
+  delPair = { a, b };
+  const cur = relAt(state.year, a, b);
+  const chg = STORE.changes.find(c => c.from === a && c.to === b && c.since === state.year);
+
+  document.getElementById("delSub").textContent = `${a} → ${b}`;
+  let info = `<div>当前（${yearLabel(state.year)}）：` +
+    (cur ? `<span class="lv lv-${cur.level}">${cur.level}</span>` : `<span class="lv lv-none">待录</span>`) + `</div>`;
+  info += chg
+    ? `<div style="color:#7b5522">这一年有一条独立记录（自 ${yearLabel(state.year)} 起）。选「只删这一年」，关系会退回上一年。</div>`
+    : `<div style="color:#7a7062">这一年用的是继承来的关系（自 ${yearLabel(cur ? cur.since : 1)} 起），没有独立记录可删，只能删整段。</div>`;
+  document.getElementById("delInfo").innerHTML = info;
+  document.getElementById("delYearBtn").style.display = chg ? "" : "none";
+  delMask.classList.add("show");
+}
+
+function closeDel(){ delMask.classList.remove("show"); delPair = null; }
+
+function afterRelChange(msg){
+  closeDel();
+  saveStore();
+  renderTable();
+  resetDetail();
+  if(state.cardId) renderCard(state.cardId);
+  if(state.view === "duel"){ renderDuelTable(); renderDuelNote(); }
+  toast(msg);
+}
+
+document.getElementById("delYearBtn").addEventListener("click", () => {
+  if(!delPair) return;
+  const { a, b } = delPair;
+  const had = STORE.changes.some(c => c.from === a && c.to === b && c.since === state.year);
+  if(!had){ toast("这一年没有独立记录"); return; }
+  STORE.changes = STORE.changes.filter(c => !(c.from === a && c.to === b && c.since === state.year));
+  afterRelChange(`${a} → ${b}：${yearLabel(state.year)} 的记录已删除`);
+});
+
+document.getElementById("delAllBtn").addEventListener("click", () => {
+  if(!delPair) return;
+  const { a, b } = delPair;
+  if(STORE.base[a]) delete STORE.base[a][b];
+  STORE.changes = STORE.changes.filter(c => !(c.from === a && c.to === b));
+  afterRelChange(`${a} → ${b}：所有年代的记录已删除`);
+});
+
+document.getElementById("delClose").addEventListener("click", closeDel);
+document.getElementById("delCancel").addEventListener("click", closeDel);
+delMask.addEventListener("click", e => { if(e.target === delMask) closeDel(); });
+
+/* ================================================================
+   12b. 人物档案：新增 / 编辑 / 删除（全部存本机）
+   ================================================================ */
+const personMask = document.getElementById("personMask");
+let editingPerson = null;
+
+(function buildTraitInputs(){
+  const box = document.getElementById("pTraitGrid");
+  box.innerHTML = TRAIT_KEYS.map((k, i) =>
+    `<label>${k}<input id="pTrait${i}" type="text" data-trait="${k}" placeholder="可留空"></label>`
+  ).join("");
+})();
+
+function openPerson(name){
+  editingPerson = name || null;
+  const p = name ? detailOf(name) : null;
+  document.getElementById("pTitle").textContent = p ? "编辑档案 · " + p.name : "新增人物";
+  document.getElementById("pSub").textContent = p
+    ? "改动只保存在本机，随时可以再回来改"
+    : "姓名必填，其余留空也行，随时回来补";
+  const nm = document.getElementById("pName");
+  nm.value = p ? p.name : "";
+  nm.disabled = !!p;
+  document.getElementById("pRank").value     = p ? (p.title || "") : "";
+  document.getElementById("pHonor").value    = p ? (p.honor || "") : "";
+  document.getElementById("pFamily").value   = p ? (p.family || "") : "";
+  document.getElementById("pSpouse").value   = p ? (p.spouse || "") : "";
+  document.getElementById("pChildren").value = p ? (p.children || "") : "";
+  const kin = p
+    ? ((p.kinList && p.kinList.length)
+        ? p.kinList.map(k => k.post ? `${k.name}（${k.post}）` : k.name).join("\n")
+        : (p.kin || ""))
+    : "";
+  document.getElementById("pKin").value = kin;
+  TRAIT_KEYS.forEach((k, i) => {
+    document.getElementById("pTrait" + i).value = (p && p.traits && p.traits[k]) || "";
+  });
+  document.getElementById("pNote").value = p ? (p.note || "") : "";
+  document.getElementById("pDel").style.display = p ? "" : "none";
+  personMask.classList.add("show");
+  if(!p) setTimeout(() => nm.focus(), 30);
+}
+function closePerson(){ personMask.classList.remove("show"); editingPerson = null; }
+
+function savePerson(){
+  const name = document.getElementById("pName").value.trim();
+  if(!name){ toast("姓名不能为空"); return; }
+  if(!editingPerson && STORE.people.some(p => p.name === name)){
+    toast(`已经有「${name}」了`);
+    return;
+  }
+  const kinLines = document.getElementById("pKin").value.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const kinList = kinLines.map(line => {
+    const m = line.match(/^(.+?)[（(]([^）)]*)[）)]\s*$/);
+    return m ? { name: m[1].trim(), post: m[2].trim() } : { name: line, post: "" };
+  });
+  const traits = {};
+  TRAIT_KEYS.forEach((k, i) => {
+    const v = document.getElementById("pTrait" + i).value.trim();
+    if(v) traits[k] = v;
+  });
+  const data = {
+    name,
+    title:    document.getElementById("pRank").value.trim(),
+    honor:    document.getElementById("pHonor").value.trim(),
+    family:   document.getElementById("pFamily").value.trim(),
+    spouse:   document.getElementById("pSpouse").value.trim(),
+    children: document.getElementById("pChildren").value.trim(),
+    kin:      kinLines.join("、"),
+    kinList,
+    traits,
+    note:     document.getElementById("pNote").value.trim(),
+    emperor:  currentEmperor().name
+  };
+
+  if(editingPerson){
+    const idx = STORE.people.findIndex(p => p.name === editingPerson);
+    if(idx >= 0){
+      data.emperor = STORE.people[idx].emperor || data.emperor;
+      STORE.people[idx] = data;
+    }
+  }else{
+    STORE.people.push(data);
+  }
+  const wasEdit = !!editingPerson;
+  saveStore();
+  closePerson();
+  refreshPeople();
+  renderAll();
+  toast(wasEdit ? "档案已更新：" + name : "已新增人物：" + name);
+}
+
+function deletePerson(name){
+  if(!name) return;
+  if(!confirm(`删除「${name}」的档案？\n她/他与所有人的关系记录会一起删除，记事正文保留但会解除这个人的关联。`)) return;
+  STORE.people = STORE.people.filter(p => p.name !== name);
+  Object.keys(STORE.base).forEach(a => {
+    if(STORE.base[a]) delete STORE.base[a][name];
+    if(a === name) delete STORE.base[a];
+  });
+  STORE.changes = STORE.changes.filter(c => c.from !== name && c.to !== name);
+  STORE.events.forEach(e => { e.people = (e.people || []).filter(n => n !== name); });
+  saveStore();
+  closePerson();
+  closeCard();
+  refreshPeople();
+  renderAll();
+  toast("已删除 " + name);
+}
+
+document.getElementById("addConsort").addEventListener("click", () => openPerson(null));
+document.getElementById("addPersonTop").addEventListener("click", () => openPerson(null));
+document.getElementById("pClose").addEventListener("click", closePerson);
+document.getElementById("pCancel").addEventListener("click", closePerson);
+personMask.addEventListener("click", e => { if(e.target === personMask) closePerson(); });
+document.getElementById("pSave").addEventListener("click", savePerson);
+document.getElementById("pName").addEventListener("keydown", e => { if(e.key === "Enter") savePerson(); });
+document.getElementById("pDel").addEventListener("click", () => deletePerson(editingPerson));
+document.getElementById("mEdit").addEventListener("click", () => { if(state.cardId) openPerson(state.cardId); });
+document.getElementById("mDel").addEventListener("click", () => { if(state.cardId) deletePerson(state.cardId); });
+
+/* ================================================================
+   12c. 记事：新增 / 编辑 / 删除
+   ================================================================ */
+const noteEditMask = document.getElementById("noteEditMask");
+let editingNoteId = null;
+const noteSel = new Set();
+
+function renderNotePeople(){
+  const box = document.getElementById("nePeople");
+  const extra = EMPERORS.map(e => emperorPersonal(e)).filter(Boolean);
+  const names = STORE.people.map(p => p.name).concat(extra.filter(n => !STORE.people.some(p => p.name === n)));
+  if(!names.length){
+    box.innerHTML = `<span style="font-size:11.5px;color:#857a6a;letter-spacing:1px">还没有人物，先点「＋ 人物」建档</span>`;
+    return;
+  }
+  box.innerHTML = names.map(n => {
+    const on = noteSel.has(n) ? " picked" : "";
+    return `<span class="fitem${on}" data-n="${esc(n)}">${esc(n)}</span>`;
+  }).join("");
+  box.querySelectorAll(".fitem").forEach(el => el.addEventListener("click", () => {
+    const n = el.dataset.n;
+    if(noteSel.has(n)) noteSel.delete(n); else noteSel.add(n);
+    el.classList.toggle("picked");
+  }));
+}
+
+function fillKindOptions(){
+  document.getElementById("neKind").innerHTML =
+    Object.keys(EVENT_KINDS).map(k => `<option value="${k}">${k}</option>`).join("");
+}
+function fillTypeOptions(kind, val){
+  const ts = document.getElementById("neType");
+  const arr = EVENT_KINDS[kind] || [];
+  ts.innerHTML = arr.map(t => `<option value="${t}">${t}</option>`).join("")
+    + (val && !arr.includes(val) ? `<option value="${esc(val)}">${esc(val)}（旧）</option>` : "");
+  ts.value = val || arr[0] || "";
+  if(val && !arr.includes(val)) ts.value = val;
+}
+function setSelectValue(sel, val){
+  if(!val) return;
+  if(![...sel.options].some(o => o.value === val)){
+    const op = document.createElement("option");
+    op.value = val; op.textContent = val + "（旧）";
+    sel.appendChild(op);
+  }
+  sel.value = val;
+}
+
+function openNoteEdit(id){
+  editingNoteId = id || null;
+  const e = id ? EVENTS.find(x => x.id === id) : null;
+  document.getElementById("neTitle").textContent = e ? "编辑记事" : "新增记事";
+  document.getElementById("neSub").textContent = e
+    ? noteDate(e) + " · 本机存档"
+    : "日期写在正文最前面，年月日可省略";
+
+  fillKindOptions();
+  const scope = e ? (e.scope || scopeFromEvent(e)) : "妃嫔记事";
+  document.getElementById("neScope").value = scope;
+  const kind = e ? (e.kind || "宫闱") : "宫闱";
+  setSelectValue(document.getElementById("neKind"), kind);
+  fillTypeOptions(kind, e ? (e.type || "") : "日常");
+
+  document.getElementById("neText").value = e ? (e.raw || (noteDate(e) + " " + e.text)) : "";
+  noteSel.clear();
+  (e ? (e.people || []) : []).forEach(n => noteSel.add(n));
+  renderNotePeople();
+  document.getElementById("neDel").style.display = e ? "" : "none";
+  noteEditMask.classList.add("show");
+  if(!e) setTimeout(() => document.getElementById("neText").focus(), 30);
+}
+function closeNoteEdit(){ noteEditMask.classList.remove("show"); editingNoteId = null; }
+
+document.getElementById("neKind").addEventListener("change", () => {
+  fillTypeOptions(document.getElementById("neKind").value, "");
+});
+
+function saveNote(){
+  const text = document.getElementById("neText").value.trim();
+  if(!text){ toast("正文不能为空"); return; }
+
+  const p = parseNoteDate(text);
+  const body = p ? text.slice(p.dateText.length).replace(/^\s+/, "") : text;
+  if(p && !body){ toast("日期后面还要写记事内容"); return; }
+
+  /* 没手动选人时，按正文里出现的人名自动挂到她的人物记事里 */
+  let people = [...noteSel].sort();
+  if(!people.length){
+    const all = STORE.people.map(p => p.name).concat(EMPERORS.map(e => emperorPersonal(e)));
+    people = all.filter(n => n && text.includes(n)).sort();
+  }
+
+  const rec = {
+    year: p ? p.year : 0,
+    month: p ? p.month : 0,
+    day: p ? p.day : 0,
+    scope: document.getElementById("neScope").value,
+    kind: document.getElementById("neKind").value,
+    type: document.getElementById("neType").value,
+    people,
+    emperor: currentEmperor().name,
+    text: body,
+    raw: text,
+    dateText: p ? p.dateText : ""
+  };
+
+  if(editingNoteId){
+    const i = EVENTS.findIndex(x => x.id === editingNoteId);
+    if(i >= 0){
+      EVENTS[i] = Object.assign({}, EVENTS[i], rec);
+      toast("记事已更新：" + noteDate(EVENTS[i]));
+    }
+  }else{
+    rec.id = "n" + Date.now() + Math.random().toString(36).slice(2, 6);
+    EVENTS.push(rec);
+    toast("已新增记事：" + noteDate(rec));
+  }
+  if(rec.year > state.maxY){ state.maxY = rec.year; }
+  saveStore();
+  closeNoteEdit();
+  renderAll();
+  if(state.cardId) renderCard(state.cardId);
+  if(state.view === "duel"){ renderDuelTable(); renderDuelNote(); }
+}
+
+function deleteNote(id){
+  const e = EVENTS.find(x => x.id === id);
+  if(!e) return;
+  if(!confirm(`删除这条记事？\n${noteDate(e)}　${e.text.slice(0, 40)}${e.text.length > 40 ? "…" : ""}`)) return;
+  STORE.events = EVENTS.filter(x => x.id !== id);
+  EVENTS.splice(0, EVENTS.length, ...STORE.events);
+  saveStore();
+  closeNoteEdit();
+  renderAll();
+  if(state.cardId) renderCard(state.cardId);
+  if(state.view === "duel"){ renderDuelTable(); renderDuelNote(); }
+  toast("记事已删除");
+}
+
+document.getElementById("addNote").addEventListener("click", () => openNoteEdit(null));
+document.getElementById("addWorldNote").addEventListener("click", () => openNoteEdit(null));
+document.getElementById("addFamilyNote").addEventListener("click", () => {
+  openNoteEdit(null);
+  document.getElementById("neScope").value = "家族记事";
+  setTimeout(() => document.getElementById("neText").focus(), 30);
+});
+
+/* 人物卡里的「＋ 记事」：默认把当前人物挂上 */
+document.getElementById("mAddNote").addEventListener("click", () => {
+  if(!state.cardId) return;
+  openNoteEdit(null);
+  noteSel.add(state.cardId);
+  renderNotePeople();
+  setTimeout(() => document.getElementById("neText").focus(), 30);
+});
+document.getElementById("neClose").addEventListener("click", closeNoteEdit);
+document.getElementById("neCancel").addEventListener("click", closeNoteEdit);
+noteEditMask.addEventListener("click", e => { if(e.target === noteEditMask) closeNoteEdit(); });
+document.getElementById("neSave").addEventListener("click", saveNote);
+document.getElementById("neDel").addEventListener("click", () => deleteNote(editingNoteId));
+
+/* ================================================================
+   12d. 新增帝王
+   ================================================================ */
+const empMask = document.getElementById("empMask");
+
+function openEmperor(){
+  document.getElementById("eName").value = "";
+  document.getElementById("eTemple").value = "";
+  document.getElementById("ePersonal").value = "";
+  empMask.classList.add("show");
+  setTimeout(() => document.getElementById("eName").focus(), 30);
+}
+function closeEmperor(){ empMask.classList.remove("show"); }
+
+function saveEmperor(){
+  const name = document.getElementById("eName").value.trim();
+  if(!name){ toast("帝号不能为空"); return; }
+  if(EMPERORS.some(e => e.name === name)){ toast("已经有这位帝王了"); return; }
+  STORE.emperors.push({
+    name,
+    temple: document.getElementById("eTemple").value.trim(),
+    personal: document.getElementById("ePersonal").value.trim()
+  });
+  saveStore();
+  closeEmperor();
+  state.empIdx = STORE.emperors.length - 1;
+  state.emperor = name;
+  refreshPeople();
+  renderSide();
+  renderAll();
+  toast("已新增帝王：" + name + "，现在可以为他建档人物");
+}
+
+document.getElementById("addEmperor").addEventListener("click", openEmperor);
+document.getElementById("eClose").addEventListener("click", closeEmperor);
+document.getElementById("eCancel").addEventListener("click", closeEmperor);
+document.getElementById("eSave").addEventListener("click", saveEmperor);
+empMask.addEventListener("click", e => { if(e.target === empMask) closeEmperor(); });
+
+/* ================================================================
+   12e. 帝王信息卡
+   ================================================================ */
+const empCardMask = document.getElementById("empCardMask");
+let empCardName = null;
+
+function openEmperorCard(emp){
+  if(!emp) return;
+  empCardName = emp.name;
+  document.getElementById("ecName").textContent = emp.name;
+  document.getElementById("ecName2").textContent = emp.name;
+  document.getElementById("ecSub").textContent =
+    emperorPersonal(emp) ? "本名 " + emperorPersonal(emp) : "本名可留空，填了才好挂皇帝记事";
+  document.getElementById("ecTemple").value = emp.temple || "";
+  document.getElementById("ecPersonal").value = emperorPersonal(emp);
+  const n = EVENTS.filter(e => e.scope === "皇帝记事").length;
+  document.getElementById("ecCount").textContent = n + " 条";
+  empCardMask.classList.add("show");
+}
+
+function saveEmperorCard(){
+  const emp = EMPERORS.find(e => e.name === empCardName);
+  if(!emp) return;
+  emp.temple = document.getElementById("ecTemple").value.trim();
+  emp.personal = document.getElementById("ecPersonal").value.trim();
+  saveStore();
+  empCardMask.classList.remove("show");
+  renderSide();
+  renderAll();
+  toast("帝王资料已更新：" + emp.name);
+}
+
+document.getElementById("ecClose").addEventListener("click", () => empCardMask.classList.remove("show"));
+document.getElementById("ecCancel").addEventListener("click", () => empCardMask.classList.remove("show"));
+document.getElementById("ecSave").addEventListener("click", saveEmperorCard);
+document.getElementById("ecOpen").addEventListener("click", () => {
+  empCardMask.classList.remove("show");
+  state.sideView = "emperor";
+  state.empSubOpen = true;
+  renderSide();
+  renderAll();
+});
+empCardMask.addEventListener("click", e => { if(e.target === empCardMask) empCardMask.classList.remove("show"); });
+
+/* ================================================================
+   12f. 视野控制：排序 / 世界记事筛选 / 关系表展开
+   ================================================================ */
+document.addEventListener("click", e => {
+  const s = e.target.closest("[data-sort]");
+  if(!s) return;
+  state.noteAsc = !state.noteAsc;
+  renderAll();
+  if(noteMask.classList.contains("show")) renderNoteModal();
+  refreshSortLabels();
+});
+
+document.querySelectorAll("#worldFilters .scopeBtn").forEach(b => b.addEventListener("click", () => {
+  state.worldFilter = b.dataset.scope;
+  document.querySelectorAll("#worldFilters .scopeBtn").forEach(x => x.classList.toggle("on", x === b));
+  renderWorldNotes();
+}));
+
+function applyMatToggle(){
+  const box = document.getElementById("matBox");
+  if(box) box.style.display = state.matOpen ? "" : "none";
+  const b = document.getElementById("matToggle");
+  if(b) b.textContent = state.matOpen ? "收起表格" : "展开表格";
+}
+document.getElementById("matToggle").addEventListener("click", () => {
+  state.matOpen = !state.matOpen;
+  applyMatToggle();
+});
+
+/* 帝王展开栏里的「＋ 记事」：默认把帝王本名挂上 */
+document.getElementById("empAddNote").addEventListener("click", () => {
+  openNoteEdit(null);
+  const p = emperorPersonal(currentEmperor());
+  if(p){ noteSel.add(p); renderNotePeople(); }
+  setTimeout(() => document.getElementById("neText").focus(), 30);
+});
+
+/* ================================================================
+   13. 顶部导航
+   ================================================================ */
+const dynIn = document.getElementById("dynIn");
+const eraIn = document.getElementById("eraIn");
+const yrIn  = document.getElementById("yrIn");
+const monIn = document.getElementById("monIn");
+
+function viewTitle(){
+  const label = { world: "世界记事", family: "家族记事", emperor: "皇帝记事", consort: "妃嫔记事" }[state.sideView] || "";
+  const pre = state.dynasty || "王朝";
+  return pre + "·" + label;
+}
+
+function refreshLabels(){
+  const emp = currentEmperor();
+  document.getElementById("curLabel").innerHTML =
+    `<b>${state.dynasty} · ${emp ? emp.name : ""} · ${yearLabel(state.year)}${monthLabel(state.month)}</b>`;
+  document.getElementById("pageTitle").innerHTML =
+    `${viewTitle()}<span class="ver">独立版 3.0</span>`;
+  document.title = viewTitle();
+}
+
+function applyNav(){
+  state.dynasty = dynIn.value.trim();
+  state.era = eraIn.value.trim() || "正熙";
+  let y = parseInt(yrIn.value, 10);
+  if(!y || y < 1) y = 1;
+  let m = parseInt(monIn.value, 10);
+  if(!m || m < 1 || m > 12) m = 0;
+  if(y > state.maxY) state.maxY = y;
+  yrIn.value = y;
+  if(y !== state.year) setYear(y);
+  state.month = m;
+  refreshLabels();
+  renderTable();
+  buildTimeline(ticksEl);
+}
+document.getElementById("goBtn").addEventListener("click", applyNav);
+[yrIn, monIn, eraIn, dynIn].forEach(el => el.addEventListener("keydown", e => { if(e.key === "Enter") applyNav(); }));
+
+/* ================================================================
+   14. 导出
+   ================================================================ */
+document.getElementById("expBtn").addEventListener("click", () => {
+  const payload = {
+    app: "记事3.0",
+    version: 2,
+    exported: new Date().toISOString(),
+    store: STORE
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${state.dynasty}_${state.era}_备份.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  toast("已导出备份 JSON（含人物、关系、记事）");
+});
+
+/* ---------- 导入备份 ---------- */
+const impFile = document.getElementById("impFile");
+document.getElementById("impBtn").addEventListener("click", () => {
+  impFile.value = "";
+  impFile.click();
+});
+impFile.addEventListener("change", () => {
+  const f = impFile.files[0];
+  if(!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    let s = null;
+    try{
+      const raw = JSON.parse(fr.result);
+      s = raw && raw.store ? raw.store : raw;
+      if(!s || !Array.isArray(s.people) || !s.base) throw new Error("bad");
+    }catch(err){
+      toast("导入失败：这不是本网站导出的备份 JSON");
+      return;
+    }
+    if(!confirm(`导入后会用备份覆盖当前浏览器里的全部档案与记事（${s.people.length} 位人物）。继续？`)) return;
+    if(!s.meta) s.meta = { dynasty:"", era:"正熙", year:7, month:6 };
+    if(!Array.isArray(s.emperors) || !s.emperors.length) s.emperors = [{ name:"正熙帝", temple:"", personal:"" }];
+    if(!Array.isArray(s.changes)) s.changes = [];
+    if(!Array.isArray(s.events)) s.events = [];
+    if(!Array.isArray(s.factors) || !s.factors.length) s.factors = JSON.parse(JSON.stringify(DEFAULT_FACTORS));
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(s)); }catch(e){}
+    location.reload();
+  };
+  fr.readAsText(f, "utf-8");
+});
+
+
+/* 导出「带数据的 HTML」：把当前关系与档案内联进文件，换台电脑打开也是这个样子 */
+document.getElementById("expHtml").addEventListener("click", () => {
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll(".mask.show").forEach(m => m.classList.remove("show"));
+  clone.querySelectorAll("td.cell.pick").forEach(td => td.classList.remove("pick"));
+  clone.querySelectorAll("#selBar").forEach(b => b.style.display = "none");
+  clone.querySelectorAll("body").forEach(b => b.classList.remove("painting"));
+
+  /* 用 DOM 节点替换，避免正则在脚本源码里误伤自己 */
+  const oldSeed = clone.querySelector("#seedData");
+  if(oldSeed) oldSeed.remove();
+  const oldArchive = clone.querySelector("#seedArchive");
+  if(oldArchive) oldArchive.remove();
+
+  const safe = o => JSON.stringify(o).replace(/<\/script>/gi, "<\\/script>");
+  const seed = document.createElement("script");
+  seed.id = "seedData";
+  seed.textContent = "window.__SEED_STORE__=" + safe(STORE) + ";";
+  const head = clone.querySelector("head");
+  (head || clone).appendChild(seed);
+
+  const html = "<!DOCTYPE html>\n" + clone.outerHTML;
+
+  const blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${state.dynasty}_${state.era}_记事_带数据.html`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(a.href);
+  toast("已导出带数据的 HTML");
+});
+
+/* ================================================================
+   15. 提示
+   ================================================================ */
+let toastTimer = null;
+function toast(msg){
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+}
+
+/* ================================================================
+   16. 启动
+   ================================================================ */
+function renderAll(){
+  renderTable();
+  resetDetail();
+  renderSide();
+  applyEmpLayout();
+  applyMatToggle();
+  renderNotes();
+  renderEmperorNotes();
+  renderWorldNotes();
+  renderFamilyNotes();
+  refreshLabels();
+  refreshSortLabels();
+  buildTimeline(ticksEl);
+}
+
+function boot(){
+  loadStore();
+
+  state.dynasty = STORE.meta.dynasty || "";
+  state.era     = STORE.meta.era || "正熙";
+  state.month   = STORE.meta.month || 0;
+  state.year    = STORE.meta.year || 1;
+  state.emperor = EMPERORS[0].name;
+  state.empIdx  = 0;
+
+  const years = [1, 7];
+  EVENTS.forEach(e => years.push(e.year || 1));
+  STORE.changes.forEach(c => { years.push(c.since || 1); if(c.until) years.push(c.until); });
+  state.maxY = Math.max.apply(null, years);
+  if(state.year > state.maxY) state.year = state.maxY;
+  if(state.year < 1) state.year = 1;
+
+  refreshPeople();
+  yrIn.value = state.year;
+  monIn.value = state.month || "";
+  dynIn.value = state.dynasty;
+  eraIn.value = state.era;
+
+  bindHover(ticksEl);
+  bindHover(document.getElementById("dTicks"));
+
+  document.getElementById("foot").textContent =
+    "每一格只代表单向看法，A→B 与 B→A 可以不同；点记事末尾的〔人名〕可直接打开人物卡，〔穆凝睿〕打开帝王卡。记事日期写在正文最前面（如「正熙7年6月5日巳时」），不写日期也能保存，会排在最后。所有档案、关系与记事都存在本机浏览器，换电脑或备份，用「备份 JSON」+「导入 JSON」，或直接「导出 HTML」。";
+
+  renderAll();
+}
+boot();
+</script>
+</body>
+</html>
