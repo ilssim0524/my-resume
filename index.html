@@ -1084,6 +1084,13 @@ const EMBEDDED_SITES = {
 
     let currentEmbedCode = '';
 
+    function setCustomCursor(visible) {
+      const ring = document.getElementById('cursor-ring');
+      const dot = document.getElementById('cursor-dot');
+      if (ring) ring.style.display = visible ? '' : 'none';
+      if (dot) dot.style.display = visible ? '' : 'none';
+    }
+
     function syncModalLang() {
       const en = currentLang === 'en';
       const openBtn = document.getElementById('project-modal-open');
@@ -1096,6 +1103,7 @@ const EMBEDDED_SITES = {
       const f = resumeData[currentLang].project.folders[idx];
       if (!f) return;
       syncModalLang();
+      setCustomCursor(false);
       const frame = document.getElementById('project-modal-frame');
       currentEmbedCode = (typeof EMBEDDED_SITES !== 'undefined' && EMBEDDED_SITES[f.link]) || '';
       document.getElementById('project-modal-title').innerText = f.name || '';
@@ -1120,6 +1128,7 @@ const EMBEDDED_SITES = {
       const frame = document.getElementById('project-modal-frame');
       if (frame) frame.srcdoc = '';
       currentEmbedCode = '';
+      setCustomCursor(true);
     }
 
     function confirmResetData() {
