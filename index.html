@@ -1126,7 +1126,7 @@ const EMBEDDED_SITES = {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       const frame = document.getElementById('project-modal-frame');
-      if (frame) frame.srcdoc = '';
+     if (frame) frame.src = '';
       currentEmbedCode = '';
       setCustomCursor(true);
     }
