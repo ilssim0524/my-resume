@@ -1107,7 +1107,7 @@ const EMBEDDED_SITES = {
       const frame = document.getElementById('project-modal-frame');
       currentEmbedCode = (typeof EMBEDDED_SITES !== 'undefined' && EMBEDDED_SITES[f.link]) || '';
       document.getElementById('project-modal-title').innerText = f.name || '';
-      frame.src = "./world/羽朝纪事4.0_LXE水印.html";
+      frame.src = f.link;
       const modal = document.getElementById('project-modal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
