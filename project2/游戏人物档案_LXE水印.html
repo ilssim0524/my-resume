@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>宫廷档案 · 皇室人物管理</title>
+<style>
+:root{--ink:#30271f;--muted:#887d70;--gold:#b18a4b;--gold2:#d7bd8a;--paper:#f5f0e7;--paper2:#fbf8f2;--line:#e5dccd;--side:#29241f;--side2:#383129;--red:#9b6254;--green:#71816b;--shadow:0 8px 24px rgba(49,38,25,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:14px}.topbar{height:62px;background:#fcfaf6;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:19px;padding:0 24px;position:fixed;top:0;left:0;right:0;z-index:10;white-space:nowrap}.brand{font-family:serif;font-size:20px;font-weight:700;letter-spacing:2px}.gear{width:31px;height:31px;border:1px solid var(--line);background:#fff;border-radius:8px;cursor:pointer;color:#776346;font-size:16px}.topsep{height:24px;border-left:1px solid var(--line)}.timefield{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.timefield input{width:72px;border:0;border-bottom:1px solid #d9cdbb;background:transparent;padding:4px 2px;color:var(--ink);font-size:13px;outline:none}.timefield input.short{width:42px}.timefield input.wide{width:90px}.timecontrols{display:flex;gap:5px;margin-left:auto}.timecontrols button,.avatarbtn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:6px 9px;color:#6f604b;cursor:pointer;font-size:12px}.avatarbtn{font-size:16px;padding:4px 9px}.layout{display:flex;padding-top:62px;min-height:100vh}.sidebar{width:226px;background:var(--side);color:#e9dfce;position:fixed;top:62px;bottom:0;left:0;overflow-y:auto;padding:18px 12px;transition:width .2s;z-index:5}.sidebar.collapsed{width:64px}.collapse{width:100%;border:0;background:transparent;color:#b8a98f;text-align:right;padding:0 8px 13px;cursor:pointer}.navlabel{font-size:10px;color:#928574;letter-spacing:2px;padding:12px 12px 7px}.navitem{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:#d8cdbb;cursor:pointer;margin:2px 0}.navitem:hover,.navitem.active{background:#494033;color:#f4dfb5}.navicon{width:18px;text-align:center;color:#c5a66f;font-size:15px}.subnav{margin:3px 0 8px 29px;border-left:1px solid #554a3a;padding-left:10px}.subitem{padding:7px 8px;color:#b9ad9b;font-size:12px;border-radius:6px;cursor:pointer}.subitem:hover,.subitem.active{color:#f2d9a8;background:#40382e}.subsub{margin:2px 0 5px 12px;color:#938875;font-size:11px;line-height:1.9}.collapsed .navlabel,.collapsed .navtext,.collapsed .subnav,.collapsed .navarrow{display:none}.collapsed .navitem{justify-content:center;padding:12px 0}.main{margin-left:226px;width:calc(100% - 226px);padding:27px 32px 50px;transition:margin .2s,width .2s}.sidebar.collapsed~.main{margin-left:64px;width:calc(100% - 64px)}.pagehead{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px}.eyebrow{font-size:11px;color:var(--gold);letter-spacing:2px;margin-bottom:8px}.pagehead h1{font-family:serif;font-size:25px;margin:0 0 7px;letter-spacing:1px}.desc{color:var(--muted);font-size:12px}.headactions{display:flex;gap:9px}.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:9px 13px;color:#6e5c43;cursor:pointer}.btn.primary{background:#80633a;border-color:#80633a;color:#fff}.btn:hover{filter:brightness(.97)}.toolbar{display:flex;align-items:center;justify-content:space-between;background:var(--paper2);border:1px solid var(--line);border-radius:12px;padding:13px 16px;margin-bottom:17px;box-shadow:var(--shadow)}.emperor-select{display:flex;align-items:center;gap:12px}.seal{width:37px;height:37px;background:#eee4d2;border:1px solid #d8c5a3;border-radius:9px;display:grid;place-items:center;color:#88663a;font-family:serif;font-size:18px}.selecttitle{font-weight:600}.selectsub{font-size:11px;color:var(--muted);margin-top:4px}.stats{display:flex;gap:10px;margin-bottom:18px}.stat{background:#fbf8f2;border:1px solid var(--line);border-radius:10px;padding:12px 16px;min-width:130px}.stat b{font-family:serif;font-size:20px;font-weight:600}.stat span{display:block;color:var(--muted);font-size:11px;margin-top:4px}.panel{background:#fbf8f2;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow)}.panelhead{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.panelhead strong{font-family:serif;font-size:16px}.panelhead small{color:var(--muted)}.listwrap{padding:15px 18px}.group{margin-bottom:19px}.group:last-child{margin-bottom:0}.grouphead{font-weight:600;color:#6f5634;padding:5px 2px 10px;border-bottom:1px solid #eee5d8;margin-bottom:9px}.personrow{display:grid;grid-template-columns:40px 1.1fr .8fr .8fr auto;gap:12px;align-items:center;padding:10px 8px;border-radius:8px;cursor:pointer}.personrow:hover{background:#f2ecdf}.avatar{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#e9dfce;color:#886b42;font-family:serif}.personname{font-weight:600}.personmeta{font-size:11px;color:var(--muted);margin-top:4px}.tag{font-size:11px;color:#80633a;background:#f0e7d8;padding:4px 8px;border-radius:20px;display:inline-block}.muted{color:var(--muted);font-size:12px}.hidden{display:none!important}.detailgrid{display:grid;grid-template-columns:230px 1fr;gap:16px;margin-top:18px}.profile{padding:20px;text-align:center}.profilepic{width:82px;height:82px;border-radius:50%;background:#eee4d2;margin:4px auto 12px;display:grid;place-items:center;font-size:30px;color:#927447}.profile h3{font-family:serif;margin:0 0 5px}.profile .muted{margin-bottom:15px}.profile button{width:100%;margin-top:7px}.info{padding:18px}.infosection{margin-bottom:20px}.infosection h4{font-family:serif;margin:0 0 12px;color:#775c36}.fields{display:grid;grid-template-columns:repeat(3,1fr);gap:13px}.field label{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.field div{border-bottom:1px solid var(--line);padding:6px 0}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#30271f;color:#fff;padding:10px 16px;border-radius:8px;opacity:0;pointer-events:none;transition:.2s;z-index:30}.toast.show{opacity:1}.modalback{position:fixed;inset:0;background:#211b16a6;display:none;align-items:center;justify-content:center;z-index:50}.modalback.show{display:flex}.modal{background:#fbf8f2;border-radius:13px;width:min(430px,92vw);padding:22px;box-shadow:0 20px 50px #0004}.modal h3{font-family:serif;margin:0 0 15px}.modal input,.modal select{width:100%;padding:10px;border:1px solid var(--line);border-radius:7px;background:#fff;margin:6px 0 13px}.modalfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}.footer-note{font-size:11px;color:#9b907f;margin-top:18px;text-align:center}
+.copyright{font-size:11px;color:#9b907f;margin-top:6px;text-align:center;letter-spacing:1px}
+
+/* v4 character profile editor */
+.profile-tip{font-size:11px;color:#9a8b76;line-height:1.7;margin-top:18px;text-align:left;border-top:1px solid var(--line);padding-top:12px}
+.info{padding:22px 24px}.detail-topline{display:flex;align-items:center;justify-content:space-between;padding-bottom:16px;border-bottom:1px solid var(--line);margin-bottom:20px}.detail-topline h2{font-family:serif;font-size:22px;margin:0}.detail-topline .eyebrow{margin:0 0 5px}.detail-section{margin:0 0 24px}.detail-section h4{font-family:serif;font-size:16px;color:#775c36;margin:0 0 14px;padding-left:10px;border-left:3px solid #b18a4b}.detail-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 16px}.detail-field label{display:block;font-size:11px;color:var(--muted);margin-bottom:6px}.detail-field input,.detail-field select,.detail-field textarea{width:100%;border:1px solid #e5dccd;border-radius:7px;background:#fffdf9;padding:9px 10px;color:var(--ink);font:inherit;min-width:0}.detail-field textarea{min-height:65px;resize:vertical}.detail-field input:focus,.detail-field select:focus,.detail-field textarea:focus{outline:1px solid #b18a4b;border-color:#b18a4b}.detail-field.wide{grid-column:1/-1}.number-editor{display:flex;align-items:center;gap:5px}.number-editor input{flex:1;min-width:40px;text-align:center}.number-editor button{border:1px solid var(--line);background:#f4eee4;border-radius:6px;min-width:29px;height:33px;padding:0 6px;cursor:pointer;color:#80633a;font-size:11px}.number-note{font-size:10px;color:#988b78;margin-top:4px}.relation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.relation-chip{display:flex;align-items:center;gap:8px}.relation-chip select{flex:1}.detail-bottom{display:flex;justify-content:flex-end;border-top:1px solid var(--line);padding-top:16px}.saved-note{font-size:11px;color:#71816b;margin-left:10px;align-self:center}.life-list{max-height:220px;overflow:auto}.life-item{padding:10px 0;border-bottom:1px solid var(--line)}.life-item small{display:block;color:var(--gold);margin-bottom:4px}
+@media(max-width:900px){.detail-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.info{padding:16px}.relation-grid{grid-template-columns:1fr}}
+
+@media(max-width:900px){.topbar{gap:9px;padding:0 12px;overflow-x:auto}.brand{font-size:17px}.main{padding:20px 14px}.sidebar{width:64px}.sidebar .navlabel,.sidebar .navtext,.sidebar .subnav,.sidebar .navarrow{display:none}.sidebar .navitem{justify-content:center;padding:12px 0}.main{margin-left:64px;width:calc(100% - 64px)}.timefield{font-size:10px}.timefield input{width:55px}.stats{flex-wrap:wrap}.detailgrid{grid-template-columns:1fr}.fields{grid-template-columns:repeat(2,1fr)}}
+
+/* v2 refinements */
+.profile{padding:22px 18px 20px}
+.profilepic{width:190px;height:245px;border-radius:12px;margin:4px auto 16px;overflow:hidden;border:1px solid #ddcfb8;background:linear-gradient(145deg,#eee4d2,#e2d3b9);font-size:64px}
+.profilepic img{display:block;width:100%;height:100%;object-fit:cover}
+.profile h3{margin-top:2px}
+.profile-actions{margin-top:18px;display:grid;gap:9px}
+.profile-actions .btn{width:100%;margin:0}
+.profile-upload{display:none}
+.three-clans{margin-top:3px!important}
+.personrow{grid-template-columns:52px 1.1fr .8fr .8fr auto}
+.avatar{width:46px;height:46px;font-size:16px}
+
+
+
+
+
+
+
+
+.children-row:has(.child-col:only-child):before{display:none}
+
+.child-col 
+.spouse-col>
+
+
+@media(max-width:900px){.profilepic{width:170px;height:220px}.personrow{grid-template-columns:48px 1fr auto}.personrow>div:nth-child(3),.personrow>div:nth-child(4){display:none}}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">宫廷档案</div><button class="gear" title="设置" onclick="toast('全局设置面板原型')">⚙</button>
+  <div class="topsep"></div>
+  <div class="timefield">国号 <input value="大雍" aria-label="国号"></div>
+  <div class="timefield">建国 <input class="short" value="960" aria-label="建国年份"> 年</div>
+  <div class="topsep"></div>
+  <div class="timefield">年号 <input class="wide" value="景和" aria-label="年号"></div>
+  <div class="timefield">年份 <input class="short" id="year" value="3" aria-label="年份"> 年</div>
+  <div class="timefield">月份 <input class="short" id="month" value="3" aria-label="月份"> 月</div>
+  <div class="timecontrols"><button onclick="moveYear(-1)">−年</button><button onclick="moveYear(1)">＋年</button><button onclick="moveMonth(-1)">−月</button><button onclick="moveMonth(1)">＋月</button></div>
+  <button class="avatarbtn" title="显示头像" onclick="toast('头像显示设置')">♙</button>
+</header>
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <button class="collapse" onclick="toggleSidebar()">☰</button>
+  <div class="navlabel">主页面</div><div class="navitem" onclick="setNav(this)"><span class="navicon">⌂</span><span class="navtext">总览</span></div>
+  <div class="navlabel">人物管理</div>
+  <div class="navitem active" onclick="toggleSub('peopleSub',this)"><span class="navicon">♙</span><span class="navtext">人物档案</span><span class="navarrow">⌄</span></div>
+  <div class="subnav" id="peopleSub">
+    <div class="subitem active" onclick="chooseDynasty('A')">A 皇帝</div><div class="subsub">皇帝本人 · 后妃<br>子女 / 皇嗣 · 宗亲</div>
+    <div class="subitem" onclick="chooseDynasty('B')">B 皇帝</div><div class="subsub">皇帝本人 · 后妃<br>子女 / 皇嗣 · 宗亲</div>
+    <div class="subitem" onclick="chooseDynasty('C')">C 皇帝</div><div class="subsub">皇帝本人 · 后妃<br>子女 / 皇嗣 · 宗亲</div>
+  </div>
+  <div class="navitem" onclick="setNav(this)"><span class="navicon">♧</span><span class="navtext">家族族谱</span></div>
+  <div class="navlabel">宫廷事务</div><div class="navitem" onclick="setNav(this)"><span class="navicon">▤</span><span class="navtext">宫廷记事</span></div><div class="navitem" onclick="setNav(this)"><span class="navicon">✧</span><span class="navtext">事件管理</span></div><div class="navitem" onclick="setNav(this)"><span class="navicon">▧</span><span class="navtext">事件库</span></div>
+  <div class="navlabel">系统</div><div class="navitem" onclick="setNav(this)"><span class="navicon">⇅</span><span class="navtext">数据管理</span></div>
+</aside>
+<main class="main">
+  <div class="pagehead"><div><div class="eyebrow">IMPERIAL ARCHIVE</div><h1>人物档案</h1><div class="desc">以历代皇帝为单位，分别管理各代皇室成员</div></div><div class="headactions"><button class="btn" onclick="toast('导入功能将在正式版接入')">导入档案</button><button class="btn primary" onclick="openAdd()">＋ 新增人物</button></div></div>
+  <div class="toolbar"><div class="emperor-select"><div class="seal">帝</div><div><div class="selecttitle" id="dynastyTitle">A 皇帝 · 第一代</div><div class="selectsub" id="dynastySub">当前查看：A 皇帝所属皇室成员</div></div></div></div>
+  <div class="stats"><div class="stat"><b id="countPeople">7</b><span>本代人物总数</span></div><div class="stat"><b id="countConsorts">2</b><span>后妃</span></div><div class="stat"><b id="countChildren">3</b><span>子女 / 皇嗣</span></div><div class="stat"><b id="countKin">2</b><span>宗亲</span></div></div>
+  <section class="panel" id="listPanel"><div class="panelhead"><div><strong>本代人物列表</strong><br><small>按身份分组，人物仅归属于当前皇帝档案</small></div><input id="search" placeholder="搜索人物姓名" oninput="filterPeople()" style="border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:#fff"></div><div class="listwrap" id="peopleList"></div></section>
+  <section class="detailgrid hidden" id="detailPanel">
+  <div class="panel profile">
+    <div class="profilepic" id="profilePic"><span>♙</span></div>
+    <input class="profile-upload" id="avatarUpload" type="file" accept="image/*" onchange="uploadAvatar(event)">
+    <h3 id="detailName">人物姓名</h3><div class="muted" id="detailRole">身份</div>
+    <div class="profile-actions">
+      <button class="btn" onclick="document.getElementById('avatarUpload').click()">更换头像</button>
+      <button class="btn" onclick="clearAvatar()">删除头像</button>
+      <button class="btn" onclick="openLifeRecords()">生平记事</button>
+      <button class="btn three-clans" onclick="openThreeClans()">三族</button>
+    </div>
+    <div class="profile-tip">档案内容修改后自动保存在当前页面</div>
+  </div>
+  <div class="panel info">
+    <div class="detail-topline"><div><div class="eyebrow">CHARACTER PROFILE</div><h2 id="detailHeading">人物档案</h2></div><span class="tag" id="detailDynastyTag">本代档案</span></div>
+    <div id="personForm"></div>
+    <div class="detail-bottom"><button class="btn" onclick="backToView()">返回人物列表</button></div>
+  </div>
+</section>
+  <div class="footer-note">原型演示数据仅用于展示界面结构，刷新页面会恢复示例数据。</div>
+  <div class="copyright">© LXE</div>
+</main></div>
+<div class="modalback" id="addModal"><div class="modal"><h3>新增本代人物</h3><label>人物姓名</label><input id="newName" placeholder="请输入姓名"><label>人物身份</label><select id="newRole"><option>后妃</option><option>皇子 / 皇嗣</option><option>公主</option><option>宗亲</option><option>皇帝</option></select><div class="modalfoot"><button class="btn" onclick="closeAdd()">取消</button><button class="btn primary" onclick="addPerson()">创建人物</button></div></div></div>
+<div class="modalback" id="clansModal"><div class="modal"><h3 id="clansTitle">人物三族</h3><div class="field"><label>父族</label><div>父系亲属及其家族成员</div></div><div class="field"><label>母族</label><div>母系亲属及其家族成员</div></div><div class="field"><label>妻族 / 配偶家族</label><div>配偶及其家族成员</div></div><div class="modalfoot"><button class="btn primary" onclick="closeThreeClans()">关闭</button></div></div></div>
+<div class="modalback" id="lifeModal"><div class="modal"><h3 id="lifeTitle">生平记事</h3><div class="life-list" id="lifeContent"></div><div class="modalfoot"><button class="btn primary" onclick="closeLifeRecords()">关闭</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const datasets={A:[['皇帝本人',[['A 皇帝','在位皇帝','第一代皇帝']]],['后妃',[['沈氏','皇后','嫡配'],['顾氏','贵妃','后妃']]],['子女 / 皇嗣',[['大皇子','皇子','嫡长子'],['二公主','公主','嫡次女'],['三皇子','皇子','庶子']]],['宗亲',[['安王','宗亲','皇帝之弟'],['长公主','宗亲','皇帝之姐']]]],B:[['皇帝本人',[['B 皇帝','在位皇帝','第二代皇帝']]],['后妃',[['卢氏','皇后','嫡配']]],['子女 / 皇嗣',[['四皇子','皇子','嫡长子'],['五公主','公主','嫡女']]],['宗亲',[['宁王','宗亲','皇帝之弟']]]],C:[['皇帝本人',[['C 皇帝','在位皇帝','第三代皇帝']]],['后妃',[['许氏','皇后','嫡配'],['周氏','妃','后妃']]],['子女 / 皇嗣',[['六皇子','皇子','嫡长子']]],['宗亲',[]]]};let current='A';let currentView='list';let detailReturnView='list';let selectedPerson='';
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800)}
+function switchView(v='list'){currentView='list';document.getElementById('listPanel').classList.remove('hidden');document.getElementById('detailPanel').classList.add('hidden')}
+function renderList(){let wrap=document.getElementById('peopleList');wrap.innerHTML='';datasets[current].forEach(([group,people])=>{let section=document.createElement('div');section.className='group';section.innerHTML=`<div class="grouphead">${group} <span class="muted">${people.length} 人</span></div>`;people.forEach(([name,role,meta])=>{let row=document.createElement('div');row.className='personrow';row.dataset.search=name.toLowerCase();row.innerHTML=`<div class="avatar">${name.slice(0,1)}</div><div><div class="personname">${name}</div><div class="personmeta">${meta}</div></div><div><span class="tag">${role}</span></div><div class="muted">${current} 皇帝档案</div><div class="muted">查看 ›</div>`;row.onclick=()=>showPerson(name,role,'list');section.appendChild(row)});wrap.appendChild(section)});let total=datasets[current].reduce((n,g)=>n+g[1].length,0);document.getElementById('countPeople').textContent=total;document.getElementById('countConsorts').textContent=datasets[current][1][1].length;document.getElementById('countChildren').textContent=datasets[current][2][1].length;document.getElementById('countKin').textContent=datasets[current][3][1].length}
+function chooseDynasty(d){current=d;document.querySelectorAll('.subitem').forEach(x=>x.classList.remove('active'));event?.target?.classList.add('active');document.getElementById('dynastyTitle').textContent=d+' 皇帝 · '+({A:'第一代',B:'第二代',C:'第三代'}[d]);document.getElementById('dynastySub').textContent='当前查看：'+d+' 皇帝所属皇室成员';renderList();switchView('list');toast('已切换至 '+d+' 皇帝档案')}
+function showPerson(name,role='人物',sourceView=currentView){
+  // 进入详情时明确记录入口，避免误判为树状图。
+  detailReturnView = 'list';
+  selectedPerson = name;
+  
+  document.getElementById('listPanel').classList.add('hidden');
+  document.getElementById('detailPanel').classList.remove('hidden');
+  document.getElementById('detailName').textContent = name;
+  document.getElementById('detailRole').textContent = role;
+  document.getElementById('fName').textContent = name;
+  document.getElementById('fRole').textContent = role;
+  document.getElementById('fDynasty').textContent = current+' 皇帝';
+  document.getElementById('profilePic').innerHTML = '<span>♙</span>';
+  document.getElementById('avatarUpload').value = '';
+}
+function backToView(){switchView(detailReturnView)}
+function uploadAvatar(e){const file=e.target.files&&e.target.files[0];if(!file)return;if(!file.type.startsWith('image/')){toast('请选择图片文件');return}const reader=new FileReader();reader.onload=()=>{document.getElementById('profilePic').innerHTML='<img alt="人物头像" src="'+reader.result+'">';toast('头像已更换（刷新后恢复演示状态）')};reader.readAsDataURL(file)}
+function openLifeRecords(){toast(selectedPerson+'：生平记事页面原型')}
+function openThreeClans(){document.getElementById('clansTitle').textContent=selectedPerson+' · 三族';document.getElementById('clansModal').classList.add('show')}
+function closeThreeClans(){document.getElementById('clansModal').classList.remove('show')}
+function openAdd(){document.getElementById('addModal').classList.add('show');document.getElementById('newName').focus()}function closeAdd(){document.getElementById('addModal').classList.remove('show')}
+function addPerson(){let n=document.getElementById('newName').value.trim(),r=document.getElementById('newRole').value;if(!n){toast('请先填写人物姓名');return}let group=r==='后妃'?'后妃':r==='宗亲'?'宗亲':r==='皇帝'?'皇帝本人':'子女 / 皇嗣';datasets[current].find(x=>x[0]===group)[1].push([n,r,'新建人物']);closeAdd();document.getElementById('newName').value='';renderList();switchView('list');toast('已添加至 '+current+' 皇帝档案')}
+function filterPeople(){let q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.personrow').forEach(r=>r.style.display=r.dataset.search.includes(q)?'grid':'none')}
+function moveYear(n){let y=document.getElementById('year');y.value=Math.max(1,(parseInt(y.value)||1)+n)}function moveMonth(n){let m=document.getElementById('month'),y=document.getElementById('year'),v=(parseInt(m.value)||1)+n;if(v<1){v=12;y.value=Math.max(1,(parseInt(y.value)||1)-1)}if(v>12){v=1;y.value=(parseInt(y.value)||1)+1}m.value=v}
+function toggleSidebar(){document.getElementById('sidebar').classList.toggle('collapsed')}
+function toggleSub(id,el){document.getElementById(id).classList.toggle('hidden');document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));el.classList.add('active')}
+function setNav(el){document.querySelectorAll('.navitem').forEach(x=>x.classList.remove('active'));el.classList.add('active');toast('该页面将在后续版本完善')}
+
+// ===== V4：按身份动态生成可编辑人物档案 =====
+const personProfiles = {};
+const lifeRecords = {};
+let currentPersonKey = '';
+function profileKey(){return current+'::'+selectedPerson}
+function roleKind(role){const r=String(role||'');if(r.includes('皇帝'))return 'emperor';if(/皇后|贵妃|妃|嫔|贵人|常在|答应|后妃/.test(r))return 'consort';if(/皇子|公主|皇嗣/.test(r))return 'heir';if(/官员|大臣|侯爵|官/.test(r))return 'official';if(r.includes('宗亲'))return 'kin';return 'other'}
+const roleSchemas={
+ emperor:{basic:[['姓名','text'],['性别','select','男,女'],['年龄','number'],['生辰','text'],['生卒','text'],['状态','text'],['庙号','text'],['年号','text']],attrs:[['容貌','number',-1,100],['文才','number',1,1001],['武艺','number',1,511],['健康','number',3,100],['政治能力','text'],['道德','number',4,200],['暴戾','number',9,809],['体质','select','生理正常,不孕不育'],['爱好','select','嗜酒,忌酒,无,自设'],['情感','select','无情,专情,多情,花心']]},
+ consort:{basic:[['姓名','text'],['性别','select','女,男'],['位分','select','皇后,皇贵妃,贵妃,妃,嫔,贵人,常在,答应,自设'],['封号','text'],['年龄','number'],['生辰','text'],['生卒','text']],attrs:[['家乡','select','京畿,豫地,晋地,楚地,齐地,燕地,蜀地,吴地,越地,陇地,西域,羌地,朝地,胡地,倭地,夷地'],['家族职业','select','小农,匠人,小贩,屠户,厨子,绣工,猎户,渔人,画师,教书先生,医师,术士,富农,商人,小吏,乡绅,庄主,富商,没落世家,巨商,风尘之地,孤儿,皇室贵族,名门大族（嫡）,名门大族（庶）,仕宦之家,贱籍,宫人,外国贵族,外国平民,武官之家,异国贡女,亡国后妃,亡国公主'],['出身描述','text'],['擅长','select','骑射,诗词,刺绣,乐器,武艺,绘画,烹饪,无,自设'],['道德','number',0,9],['性情','select','强势,活泼,温和,内敛,冷淡,自设'],['意志','number',0,9],['容貌','number',1,9],['交际','number',0,9],['才智','number',0,9],['野心','number',0,9],['健康','number',3,99]]},
+ heir:{basic:[['姓名','text'],['性别','select','男,女'],['年龄','number'],['生辰','text'],['排列','text'],['封号','text']],attrs:[['性格','select','魄力,专注,温柔,恶毒,傲慢,急躁,内向,冷淡,孤僻,宽仁,沉稳,正直,坚毅,圆滑,开朗,外向,刻薄,聪颖,平庸,怯懦,愚钝,懒惰'],['健康','number',0,100],['定力','number',1,9],['宠爱','number',0,1500],['外向','number',1,9],['能力','number',0,600],['意志','number',1,9],['智力','number',1,9],['道德','number',1,9],['爱好','text']]},
+ official:{basic:[['姓名','text'],['性别','select','男,女'],['官职','text'],['出身','text'],['爵位','text'],['年龄','number'],['生辰','text'],['生卒','text']],attrs:[['特质','select','平庸,刚正,仁德,文星,武星,卑劣,野心,自设'],['风闻','textarea']]},
+ kin:{basic:[['姓名','text'],['性别','select','男,女'],['宗亲身份','text'],['年龄','number'],['生辰','text'],['生卒','text']],attrs:[['性格','text'],['健康','number',0,100],['备注','textarea']]},
+ other:{basic:[['姓名','text'],['性别','select','男,女,未知'],['身份说明','text'],['年龄','number'],['生辰','text'],['生卒','text']],attrs:[['特征','textarea'],['备注','textarea']]}
+};
+function esc(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function getAllNames(){const names=[];Object.keys(datasets).forEach(d=>datasets[d].forEach(g=>g[1].forEach(p=>{if(!names.includes(p[0]))names.push(p[0])})));return names}
+function personId(name){return 'person_'+encodeURIComponent(String(name).trim())}
+function makeField(field,section){const [label,type,opts,min,max]=field;const val=personProfiles[currentPersonKey]?.[label]??'';let control='';if(type==='select'){const choices=(opts||'').split(',');control=`<select data-field="${esc(label)}"><option value="">请选择</option>${choices.map(x=>`<option ${val===x?'selected':''}>${esc(x)}</option>`).join('')}</select>`}else if(type==='textarea'){control=`<textarea data-field="${esc(label)}" placeholder="可填写${esc(label)}">${esc(val)}</textarea>`}else if(type==='number'){control=`<div class="number-editor"><button type="button" onclick="adjustValue('${esc(label)}',-1,${min??-99999},${max??99999})">−</button><input type="number" data-field="${esc(label)}" value="${esc(val)}" min="${min??''}" max="${max??''}"><button type="button" onclick="adjustValue('${esc(label)}',1,${min??-99999},${max??99999})">＋</button><button type="button" title="增加10" onclick="adjustValue('${esc(label)}',10,${min??-99999},${max??99999})">+10</button><button type="button" title="增加100" onclick="adjustValue('${esc(label)}',100,${min??-99999},${max??99999})">+100</button></div>`}else{control=`<input type="text" data-field="${esc(label)}" value="${esc(val)}" placeholder="请输入${esc(label)}">`}return `<div class="detail-field"><label>${esc(label)}</label>${control}</div>`}
+function renderPersonForm(){const kind=roleKind(document.getElementById('detailRole').textContent),schema=roleSchemas[kind]||roleSchemas.other;const data=personProfiles[currentPersonKey]||(personProfiles[currentPersonKey]={});const basic=schema.basic.map(f=>makeField(f,'basic')).join('');const attrs=schema.attrs.map(f=>makeField(f,'attrs')).join('');const names=getAllNames().filter(n=>n!==selectedPerson);const rel=data.__relations||{};const relationFields=[['父亲','father',false],['母亲','mother',false],['配偶','spouse',true],['子女','children',true],['兄弟姐妹','siblings',true]];const relations=relationFields.map(([label,key,multi])=>{const selected=rel[key]|| (multi?[]:'');return `<div class="detail-field"><label>${label}${multi?'（可多选）':''}</label><select data-relation="${key}" ${multi?'multiple size="3"':''}>${multi?'': '<option value="">未关联</option>'}${names.map(n=>{const pid=personId(n);return `<option value="${pid}" ${(multi?selected.includes(pid):selected===pid)?'selected':''}>${esc(n)}</option>`}).join('')}</select></div>`}).join('');
+ document.getElementById('personForm').innerHTML=`<section class="detail-section"><h4>基本信息</h4><div class="detail-fields">${basic}</div></section><section class="detail-section"><h4>人物属性</h4><div class="detail-fields">${attrs}</div></section><section class="detail-section"><h4>人物关系</h4><div class="relation-grid">${relations}</div><div class="number-note">关系通过人物档案选择；此原型以人物姓名作为显示项，正式数据结构将使用人物 ID 关联。</div></section>`;
+ document.getElementById('personForm').querySelectorAll('[data-field]').forEach(el=>{el.addEventListener('input',()=>{data[el.dataset.field]=el.value;showSaved()});el.addEventListener('change',()=>{data[el.dataset.field]=el.value;showSaved()})});document.getElementById('personForm').querySelectorAll('[data-relation]').forEach(el=>el.addEventListener('change',()=>{data.__relations=data.__relations||{};data.__relations[el.dataset.relation]=el.multiple?[...el.selectedOptions].map(o=>o.value):el.value;showSaved()}));}
+function showSaved(){let n=document.getElementById('savedNote');if(n)n.textContent='已自动保存';else{const b=document.querySelector('.detail-bottom');if(b){const s=document.createElement('span');s.id='savedNote';s.className='saved-note';s.textContent='已自动保存';b.prepend(s)}}}
+function adjustValue(label,delta,min,max){const el=document.querySelector(`[data-field="${CSS.escape(label)}"]`);if(!el)return;const v=Math.max(min,Math.min(max,(Number(el.value)||0)+delta));el.value=v;el.dispatchEvent(new Event('input',{bubbles:true}))}
+function showPerson(name,role='人物',sourceView=currentView){detailReturnView='list';selectedPerson=name;currentPersonKey=profileKey();document.getElementById('listPanel').classList.add('hidden');document.getElementById('detailPanel').classList.remove('hidden');document.getElementById('detailName').textContent=name;document.getElementById('detailRole').textContent=role;document.getElementById('detailHeading').textContent=name+' · 人物档案';document.getElementById('detailDynastyTag').textContent=current+' 皇帝档案';document.getElementById('profilePic').innerHTML='<span>♙</span>';document.getElementById('avatarUpload').value='';renderPersonForm()}
+function clearAvatar(){document.getElementById('profilePic').innerHTML='<span>♙</span>';toast('已删除头像（当前为临时预览）')}
+function openLifeRecords(){const items=lifeRecords[currentPersonKey]||[];document.getElementById('lifeTitle').textContent=selectedPerson+' · 生平记事';document.getElementById('lifeContent').innerHTML=items.length?items.map(x=>`<div class="life-item"><small>${esc(x.date||'未注明时间')}</small>${esc(x.text)}</div>`).join(''):'<div class="muted">暂时没有生平记事。正式版可在此汇总自动事件和手动记事。</div>';document.getElementById('lifeModal').classList.add('show')}
+function closeLifeRecords(){document.getElementById('lifeModal').classList.remove('show')}
+
+renderList();
+</script>
+</body></html>
