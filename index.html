@@ -1150,12 +1150,13 @@ const EMBEDDED_SITES = {
 }
 
     function openSiteInNewTab() {
-      if (!currentEmbedCode) return;
-      const blob = new Blob([currentEmbedCode], { type: 'text/html;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      window.open(url, '_blank');
-      setTimeout(() => URL.revokeObjectURL(url), 60000);
-    }
+  if (currentEmbedCode) {
+    const blob = new Blob([currentEmbedCode], { type: 'text/html;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    window.open(url, '_blank');
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+  }
+}
 
     function closeProjectFolder() {
       const modal = document.getElementById('project-modal');
