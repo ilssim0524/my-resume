@@ -411,6 +411,7 @@
   <main id="resume-container" class="max-w-6xl mx-auto px-7 sm:px-12 md:px-16 pb-36 space-y-32 md:space-y-44">
 
     <!-- 01. PROFILE（三栏：形象 / 教育+基础信息 / 技能+自我评价） -->
+       <!-- 01. PROFILE（三栏：形象 / 教育+基础信息 / 技能+自我评价） -->
     <section id="profile" class="pt-16 md:pt-24 border-t border-line scroll-mt-12">
       <!-- 板块标题 + 右上角注解 -->
       <div class="flex items-end justify-between mb-14 md:mb-16">
@@ -422,20 +423,19 @@
           My information, education, and skills.
         </p>
       </div>
-
       <div class="grid grid-cols-1 md:grid-cols-12 gap-10 md:gap-16">
-
         <!-- 左栏 · 形象 -->
         <div class="md:col-span-3">
           <div id="avatar-wrapper" class="w-[200px] max-w-full">
             <div id="avatar-preview-box" class="w-full aspect-[3/4] rounded-lg overflow-hidden border border-line bg-neutral-50">
-              <img ID="avatar-img" class="w-full aspect-[3/4] rounded-lg overflow-hidden border border-neutral-50" SRC="./assets/avatar.jpeg">
+              <img id="avatar-img" src="./assets/avatar.jpeg" alt="Profile Photo" class="avatar-photo w-full h-full object-cover" />
+            </div>
+          </div>
           <!-- 问候语 -->
           <p id="about-greeting" data-editable data-field="about.greeting" class="mt-4 text-xs text-subtle tracking-wider"></p>
           <!-- 名字：黑体，与小标题同字号 -->
           <h3 id="about-name" data-editable data-field="about.name" class="mt-1.5 text-base md:text-lg font-medium text-ink tracking-wide"></h3>
         </div>
-
         <!-- 中栏 · 教育 + 技能 -->
         <div class="md:col-span-4">
           <!-- EDUCATION -->
@@ -443,14 +443,12 @@
             <span class="block font-en text-[13px] tracking-[0.2em] text-subtle uppercase mb-5">EDUCATION</span>
             <div id="education-list" class="space-y-6"></div>
           </div>
-
           <!-- SKILLS -->
           <div class="mt-[96px]">
             <span class="block font-en text-[13px] tracking-[0.2em] text-subtle uppercase mb-5">SKILLS</span>
             <div id="skills-list" class="space-y-6"></div>
           </div>
         </div>
-
         <!-- 右栏 · 基础信息 + 自我评价 -->
         <div class="md:col-span-5 space-y-12">
           <!-- BASIC INFORMATION -->
@@ -458,14 +456,12 @@
             <span class="block font-en text-[13px] tracking-[0.2em] text-subtle uppercase mb-5">BASIC INFORMATION</span>
             <div id="basic-list" class="space-y-3"></div>
           </div>
-
           <!-- ABOUT ME（自我评价） -->
           <div>
             <span class="block font-en text-[13px] tracking-[0.2em] text-subtle uppercase mb-5">ABOUT ME</span>
             <p id="about-summary" data-editable data-field="about.summary" class="text-sm md:text-[15px] text-neutral-700 font-light leading-[2] tracking-wide"></p>
           </div>
         </div>
-
       </div>
     </section>
 
