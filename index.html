@@ -1109,31 +1109,37 @@ const EMBEDDED_SITES = {
       if (closeBtn) closeBtn.innerText = en ? 'Close' : '关闭';
     }
 
-   function openProjectFolder(idx) {
+      function openProjectFolder(idx) {
   const f = resumeData[currentLang].project.folders[idx];
   if (!f) return;
   syncModalLang();
   setCustomCursor(false);
-  const frame = document.getElementById('project-modal-frame');
   const isMobile = window.matchMedia("(max-width:767px)").matches;
 
-  document.getElementById('project-modal-title').innerText = f.name || '';
+  const card = document.getElementById('project-modal-card');
+  const header = document.getElementById('project-modal-header');
+  const body = document.getElementById('project-modal-body');
+  const intro = document.getElementById('project-modal-intro');
+  const frame = document.getElementById('project-modal-frame');
+  const introLink = document.getElementById('project-modal-intro-link');
+
+  document.getElementById('project-modal-intro-title').innerText = f.name || '';
+  document.getElementById('project-modal-intro-text').innerText = f.paper || '';
+  introLink.href = f.link || '#';
+  introLink.innerText = currentLang === 'cn' ? '新标签页打开 ↗' : 'Open in new tab ↗';
 
   if (isMobile) {
-    // 手机端：隐藏iframe，放简介+新标签打开按钮
-    frame.style.display = "none";
-    // 假设你的简介字段是 f.paper；如果字段名字不一样后面再调
-    frame.insertAdjacentHTML('afterend', `
-      <div class="px-4 py-6 text-center">
-        <p class="text-sm text-neutral-700 leading-relaxed mb-6">${escapeHtml(f.paper || '')}</p>
-        <a href="${escapeHtml(f.link || '')}" target="_blank" rel="noopener noreferrer" class="inline-block px-5 py-2 rounded-full border border-accent text-accent hover:bg-accent hover:text-white transition-colors text-xs tracking-wider">
-          ${currentLang === 'cn' ? '新标签页打开 ↗' : 'Open in new tab ↗'}
-        </a>
-      </div>
-    `);
+    // 手机：简介卡片，隐藏旧外壳和 iframe，高度随内容
+    card.classList.remove('h-[82vh]');
+    header.classList.add('hidden');
+    body.classList.add('hidden');
+    intro.classList.remove('hidden');
   } else {
-    // 电脑端：维持原样，iframe内嵌
-    frame.style.display = "block";
+    // 电脑：维持 iframe 内嵌原样
+    card.classList.add('h-[82vh]');
+    header.classList.remove('hidden');
+    body.classList.remove('hidden');
+    intro.classList.add('hidden');
     currentEmbedCode = (typeof EMBEDDED_SITES !== 'undefined' && EMBEDDED_SITES[f.link]) || '';
     frame.src = f.link;
   }
@@ -1156,7 +1162,16 @@ const EMBEDDED_SITES = {
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       const frame = document.getElementById('project-modal-frame');
-     if (frame) frame.src = '';
+      if (frame) frame.src = '';
+      // 恢复电脑端结构，避免下次打开残留手机状态
+      const card = document.getElementById('project-modal-card');
+      const header = document.getElementById('project-modal-header');
+      const body = document.getElementById('project-modal-body');
+      const intro = document.getElementById('project-modal-intro');
+      if (card) card.classList.add('h-[82vh]');
+      if (header) header.classList.remove('hidden');
+      if (body) body.classList.remove('hidden');
+      if (intro) intro.classList.add('hidden');
       currentEmbedCode = '';
       setCustomCursor(true);
     }
